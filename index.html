@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M&A CRM（開発デモ版）｜貴社専用フルスクラッチ開発</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; }
+body { font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; background:#F8F8FB; color:#1A1A1C; overflow:hidden; }
+.app { display:flex; flex-direction:column; width:100%; height:100vh; min-width:1180px; }
+
+/* ===== global header ===== */
+.ghead { height:54px; background:#fff; border-bottom:1px solid #E6E6E6; display:flex; align-items:center; padding:0 20px; gap:14px; flex-shrink:0; }
+.ghead::before { content:""; position:fixed; top:0; left:0; right:0; height:4px; background:#0017C1; z-index:60; }
+.ghead .nm { font-size:17px; font-weight:700; color:#0017C1; white-space:nowrap; }
+.ghead .nm small { font-size:10px; font-weight:400; color:#4D4D4D; }
+.gsearch { flex:1; max-width:360px; display:flex; align-items:center; gap:8px; background:#F1F1F4; border:1px solid #E6E6E6; border-radius:8px; padding:7px 12px; font-size:12px; color:#4D4D4D; }
+.ghead .right { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:11.5px; color:#4D4D4D; white-space:nowrap; }
+.ghead .user { width:26px; height:26px; border-radius:50%; background:#0017C1; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; }
+
+/* ===== nav ===== */
+.pnav { height:46px; background:#fff; border-bottom:1px solid #E6E6E6; display:flex; align-items:stretch; padding:0 16px; gap:1px; flex-shrink:0; }
+.pnav a { display:flex; align-items:center; justify-content:center; gap:4px; min-width:104px; padding:0 10px; font-size:13.5px; font-weight:700; color:#4D4D4D; cursor:pointer; border-bottom:3px solid transparent; }
+.pnav a small { font-size:9px; color:#949494; }
+.pnav a.on { color:#0017C1; border-bottom:3px solid #0017C1; }
+.snav { height:40px; background:#F8F8FB; border-bottom:1px solid #E6E6E6; display:none; align-items:center; padding:0 22px; gap:6px; flex-shrink:0; }
+.snav.show { display:flex; }
+.snav a { padding:6px 0; min-width:126px; text-align:center; border-radius:999px; font-size:12.5px; font-weight:700; color:#4D4D4D; cursor:pointer; }
+.snav a.on { background:#0017C1; color:#fff; }
+.snav .cat { font-size:10.5px; color:#626264; font-weight:700; margin:0 2px 0 10px; letter-spacing:.06em; }
+.snav .sep { width:1px; height:20px; background:#E6E6E6; margin:0 4px; }
+
+.topbar { height:48px; background:#fff; border-bottom:1px solid #E6E6E6; display:flex; align-items:center; padding:0 26px; gap:14px; flex-shrink:0; }
+.topbar .ttl { font-size:15.5px; font-weight:700; color:#1A1A1C; }
+.topbar .deal { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12.5px; color:#4D4D4D; }
+
+.badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+.badge.sec { background:#E5EAFB; color:#0017C1; border:1px solid #C3CEF5; }
+.badge.deal { background:#E5EAFB; color:#0017C1; border:1px solid #C3CEF5; }
+.badge.ok { background:#E7F5EE; color:#115A36; border:1px solid #BCE3CE; }
+.badge.warn { background:#FBEEE5; color:#AC3E00; border:1px solid #F2D4BE; }
+.badge.ng { background:#FBEAEA; color:#CE0000; border:1px solid #F0C7C7; }
+.badge.gray { background:#F1F1F4; color:#626264; border:1px solid #E6E6E6; }
+.content { flex:1; padding:18px 26px; overflow-y:auto; overflow-x:hidden; }
+.screen { display:none; }
+.screen.on { display:block; }
+
+.grid { display:flex; gap:14px; }
+.grid .card { flex:1; min-width:0; }
+.card { background:#fff; border:1px solid #E6E6E6; border-radius:10px; padding:14px 17px; }
+.card h3 { font-size:13.5px; color:#1A1A1C; font-weight:700; margin-bottom:5px; }
+.card p { font-size:12px; color:#4D4D4D; line-height:1.65; }
+.kicker { font-size:10px; letter-spacing:.12em; color:#0017C1; font-weight:700; margin-bottom:5px; }
+.mb { margin-bottom:13px; }
+
+.kpi .v { font-size:23px; font-weight:700; color:#0017C1; font-variant-numeric:tabular-nums; }
+.kpi .v small { font-size:12.5px; color:#626264; font-weight:400; margin-left:3px; }
+.kpi .d { font-size:11px; color:#4D4D4D; margin-top:3px; }
+.kpi .tr { font-size:10.5px; font-weight:700; margin-top:2px; }
+.tr.up { color:#259D63; } .tr.dn { color:#CE0000; }
+
+.btn { display:inline-block; padding:8px 17px; border-radius:7px; font-size:12.5px; font-weight:700; cursor:pointer; border:none; font-family:inherit; }
+.btn.pri { background:#0017C1; color:#fff; }
+.btn.pri:hover { background:#00118F; }
+.btn.pri:disabled { background:#B4B4B7; cursor:default; }
+.btn.ghost { border:1px solid #B4B4B7; color:#4D4D4D; background:#fff; }
+.btn.sm { padding:5px 13px; font-size:11.5px; }
+
+table.fin { border-collapse:collapse; width:100%; font-size:11.5px; }
+table.fin th, table.fin td { border:1px solid #E6E6E6; padding:4px 8px; }
+table.fin th { background:#0017C1; color:#fff; font-weight:700; text-align:center; font-size:11px; white-space:nowrap; }
+table.fin td.l { text-align:left; }
+table.fin td { text-align:right; font-variant-numeric:tabular-nums; }
+table.fin tr.sub td { background:#F8F8FB; color:#4D4D4D; }
+table.fin tr.tot td { background:#F1F1F4; font-weight:700; }
+.hl, table.fin tr.hl td { background:#FFF3E1 !important; }
+
+table.ls { border-collapse:collapse; width:100%; font-size:12px; }
+table.ls th { text-align:left; font-size:10.5px; color:#4D4D4D; font-weight:700; padding:6px 8px; border-bottom:2px solid #E6E6E6; white-space:nowrap; }
+table.ls td { padding:7px 8px; border-bottom:1px solid #F1F1F4; vertical-align:middle; }
+table.ls tr.sent td { background:#F8F8FB; color:#949494; }
+table.ls tr.click { cursor:pointer; }
+table.ls tr.click:hover td { background:#F1F4FE; }
+
+.kb { display:flex; gap:11px; align-items:flex-start; }
+.kb .col { flex:1; min-width:0; background:#F1F1F4; border-radius:10px; padding:9px; }
+.kb .col h4 { font-size:11px; color:#4D4D4D; font-weight:700; padding:2px 4px 7px; display:flex; align-items:center; }
+.kb .col h4 .cnt { margin-left:auto; background:#fff; border-radius:999px; font-size:10.5px; padding:1px 8px; color:#626264; }
+.kb .dealcard { background:#fff; border:1px solid #E6E6E6; border-radius:8px; padding:9px 11px; margin-bottom:8px; font-size:11.5px; cursor:pointer; }
+.kb .dealcard:hover { border-color:#0017C1; }
+.kb .dealcard .nm { font-weight:700; color:#0017C1; font-size:12px; }
+.kb .dealcard .mt { color:#4D4D4D; font-size:10.5px; margin-top:3px; line-height:1.5; }
+.kb .dealcard .ft { display:flex; align-items:center; gap:6px; margin-top:6px; }
+.stall { margin-left:auto; font-size:10px; font-weight:700; color:#626264; }
+.stall.warn { color:#AC3E00; }
+
+.funnel .frow { display:flex; align-items:center; gap:10px; margin-bottom:6px; font-size:11.5px; }
+.funnel .flabel { width:135px; color:#333; flex-shrink:0; }
+.funnel .fbarwrap { flex:1; background:#F1F1F4; border-radius:5px; height:20px; overflow:hidden; }
+.funnel .fbar { height:100%; background:#0017C1; border-radius:5px; color:#fff; font-size:10.5px; font-weight:700; display:flex; align-items:center; padding-left:8px; min-width:26px; transition:width .5s; }
+.funnel .fcv { width:70px; font-size:10.5px; color:#626264; text-align:right; flex-shrink:0; }
+
+.chip { display:inline-block; font-size:10.5px; padding:3px 9px; border-radius:6px; background:#E5EAFB; color:#0017C1; font-weight:700; margin:2px 4px 2px 0; }
+.chipg { display:inline-block; font-size:10.5px; padding:3px 9px; border-radius:6px; background:#F1F1F4; color:#333; font-weight:700; margin:2px 4px 2px 0; }
+.scene { padding:7px 0; text-align:center; border:1px solid #B4B4B7; border-radius:7px; color:#4D4D4D; font-size:12px; cursor:pointer; background:#fff; }
+.scene.on { border:2px solid #0017C1; background:#E5EAFB; font-weight:700; color:#0017C1; padding:6px 0; }
+
+.tabs { display:flex; gap:8px; margin-bottom:11px; }
+.tab { padding:6px 0; min-width:160px; text-align:center; border-radius:7px 7px 0 0; border:1px solid #E6E6E6; border-bottom:none; background:#F8F8FB; font-size:12px; color:#4D4D4D; cursor:pointer; font-weight:700; }
+.tab.on { background:#fff; color:#0017C1; border-top:3px solid #0017C1; }
+.methodpane { display:none; }
+.methodpane.on { display:block; }
+.subtab { display:inline-block; padding:4px 0; min-width:108px; text-align:center; border:1px solid #B4B4B7; border-radius:999px; font-size:11px; font-weight:700; color:#4D4D4D; cursor:pointer; margin:0 6px 8px 0; background:#fff; }
+.subtab.on { background:#0017C1; border-color:#0017C1; color:#fff; }
+.gwpane { display:none; } .gwpane.on { display:block; }
+
+.range { position:relative; height:52px; margin:14px 4px 4px; }
+.range .rail { position:absolute; left:0; right:0; top:22px; height:8px; background:#F1F1F4; border-radius:4px; }
+.range .band { position:absolute; top:18px; height:16px; background:#0017C1; border-radius:8px; opacity:.85; }
+.range .tick { position:absolute; top:0; font-size:10.5px; color:#333; transform:translateX(-50%); text-align:center; line-height:1.4; }
+.range .tick b { color:#0017C1; }
+
+.note { background:#F8F8FB; border-left:3px solid #0017C1; padding:8px 12px; font-size:11px; color:#333; line-height:1.7; border-radius:0 6px 6px 0; }
+.warnnote { background:#FBEEE5; border-left:3px solid #AC3E00; padding:8px 12px; font-size:11px; color:#7A2E00; line-height:1.7; border-radius:0 6px 6px 0; }
+
+#toast { position:fixed; bottom:26px; right:26px; background:#0017C1; color:#fff; padding:12px 18px; border-radius:9px; font-size:12.5px; box-shadow:0 8px 24px rgba(0,23,193,.35); opacity:0; transform:translateY(8px); transition:all .3s; pointer-events:none; z-index:50; }
+#toast.show { opacity:1; transform:translateY(0); }
+
+.two { display:flex; gap:14px; align-items:flex-start; }
+.two > .lcol { width:330px; flex-shrink:0; display:flex; flex-direction:column; gap:12px; }
+.two > .rcol { flex:1; min-width:0; }
+input[type=checkbox] { width:14px; height:14px; accent-color:#0017C1; cursor:pointer; }
+.mono { font-variant-numeric:tabular-nums; }
+input.txt, select.txt { border:1px solid #B4B4B7; border-radius:7px; padding:7px 11px; font-size:12px; font-family:inherit; background:#fff; color:#1A1A1C; }
+
+/* stepper */
+.steps { display:flex; align-items:flex-start; }
+.step { flex:1; text-align:center; position:relative; font-size:11px; color:#626264; }
+.step .dot { width:26px; height:26px; border-radius:50%; background:#fff; border:2px solid #B4B4B7; color:#949494; margin:0 auto 5px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; position:relative; z-index:2; }
+.step::before { content:""; position:absolute; top:13px; left:-50%; width:100%; height:2px; background:#D9D9E0; z-index:1; }
+.step:first-child::before { display:none; }
+.step.done .dot { background:#0017C1; border-color:#0017C1; color:#fff; }
+.step.done::before { background:#0017C1; }
+.step.now .dot { background:#fff; border-color:#0017C1; color:#0017C1; box-shadow:0 0 0 4px #E5EAFB; }
+.step.now::before { background:#0017C1; }
+.step.now { color:#0017C1; font-weight:700; }
+.todo-item { display:flex; align-items:center; gap:9px; padding:8px 10px; border:1px solid #E6E6E6; border-radius:8px; margin-bottom:7px; font-size:12px; background:#fff; }
+.todo-item.ok { background:#F8F8FB; color:#626264; }
+
+/* timeline（日報） */
+.tl { position:relative; padding-left:18px; }
+.tl::before { content:""; position:absolute; left:5px; top:6px; bottom:6px; width:2px; background:#E6E6E6; }
+.tl .ti { position:relative; margin-bottom:13px; font-size:11.5px; color:#333; line-height:1.7; }
+.tl .ti::before { content:""; position:absolute; left:-17px; top:5px; width:8px; height:8px; border-radius:50%; background:#0017C1; }
+.tl .ti.ex::before { background:#AC3E00; }
+.tl .td { font-size:10.5px; color:#626264; font-weight:700; }
+
+/* chat */
+.chatwrap { display:flex; flex-direction:column; gap:11px; min-height:200px; }
+.msg { max-width:78%; padding:11px 15px; border-radius:12px; font-size:12px; line-height:1.75; white-space:pre-wrap; }
+.msg.user { align-self:flex-end; background:#0017C1; color:#fff; border-bottom-right-radius:3px; }
+.msg.ai { align-self:flex-start; background:#fff; border:1px solid #E6E6E6; border-bottom-left-radius:3px; }
+.msg.ai .who { font-size:10px; color:#0017C1; font-weight:700; margin-bottom:5px; white-space:normal; }
+.msg.ai .src { display:block; color:#949494; font-size:10.5px; margin-top:6px; white-space:normal; }
+.chatinput { display:flex; gap:8px; margin-top:12px; }
+.chatinput input { flex:1; border:1px solid #B4B4B7; border-radius:8px; padding:9px 13px; font-size:12.5px; font-family:inherit; }
+.typing { color:#4D4D4D; font-size:11.5px; }
+.typing i { display:inline-block; width:5px; height:5px; border-radius:50%; background:#0017C1; margin-right:3px; animation:blink 1s infinite; }
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+.caret::after { content:"▍"; color:#0017C1; animation:blink 1s infinite; }
+
+.ck { font-size:12px; line-height:2.0; color:#333; }
+.ck .done::before { content:"☑ "; color:#259D63; }
+.ck .todo::before { content:"☐ "; color:#949494; }
+.prog { background:#F1F1F4; border-radius:5px; height:9px; overflow:hidden; margin-top:6px; }
+.prog .bar { height:100%; background:#0017C1; border-radius:5px; }
+.fadein { animation:fin .35s ease; }
+@keyframes fin { from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none} }
+.bars { display:flex; align-items:flex-end; gap:14px; height:120px; padding:6px 4px 0; }
+.bars .b { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10.5px; color:#4D4D4D; }
+.bars .b .col2 { width:100%; background:#0017C1; border-radius:4px 4px 0 0; }
+.bars .b .v2 { font-weight:700; color:#0017C1; font-size:11px; }
+.backlink { font-size:12px; color:#0017C1; font-weight:700; cursor:pointer; margin-bottom:10px; display:inline-block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="ghead">
+  <div class="nm">M&amp;A CRM <small>（開発デモ版・貴社専用フルスクラッチ開発）</small></div>
+  <div class="gsearch">🔍 企業名・法人番号・案件名で検索</div>
+  <div class="right"><span class="badge sec">専用環境接続中</span><span>※デモデータ（企業名・数値はすべて架空）</span><div class="user">佐</div></div>
+</div>
+<div class="pnav" id="pnav"></div>
+<div class="snav" id="snav"></div>
+<div class="topbar">
+  <div class="ttl" id="ttl"></div>
+  <div class="deal" id="ctx"></div>
+</div>
+<div class="content">
+
+  <!-- ========== ホーム ========== -->
+  <section class="screen on" id="s-home">
+    <div class="grid mb">
+      <div class="card kpi"><div class="kicker">商談</div><div class="v">38<small>件</small></div><div class="d">進行中の商談（AD締結済み）</div></div>
+      <div class="card kpi"><div class="kicker">マッチング</div><div class="v">9<small>件</small></div><div class="d">一括提案（打診）実施中の商談</div></div>
+      <div class="card kpi"><div class="kicker">滞留アラート</div><div class="v" style="color:#AC3E00;">5<small>件</small></div><div class="d">フェーズ滞留 30日超</div></div>
+      <div class="card kpi"><div class="kicker">承認待ち</div><div class="v">3<small>件</small></div><div class="d">フェーズ移行の専門家承認 待ち</div></div>
+    </div>
+    <div class="grid mb">
+      <div class="card" style="flex:1.5;">
+        <div class="kicker">本日</div><h3>本日のタスク</h3>
+        <div style="font-size:12px; line-height:2.0; color:#333;">
+          <div>□ PJ Orion｜候補選定フェーズのToDo完了 → 専門家承認の依頼</div>
+          <div>□ PJ Maple｜初回面談 議事録レビュー（AI生成済・要承認）</div>
+          <div>□ PJ Harbor｜三期比較の取込データ確認（BS 残り2科目）</div>
+          <div>□ PJ Camellia｜基本合意ドラフトの差分（役員退職慰労金）確認</div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">セキュリティ</div><h3>セキュリティ状況</h3>
+        <div style="font-size:12px; line-height:2.0; color:#333;">
+          <div>外部モデルベンダーへの送信：<b style="color:#0017C1">なし</b></div>
+          <div>データの学習利用：<b style="color:#0017C1">なし（規約上保証）</b></div>
+          <div>アクセス制御：<b style="color:#0017C1">案件単位で有効</b></div>
+          <div>監査記録：<b style="color:#0017C1">操作・AI入出力を記録中</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card" style="flex:1.5;">
+        <div class="kicker">フェーズ別状況</div><h3>商談フェーズ別 件数（全社）</h3>
+        <div class="funnel" style="margin-top:9px;">
+          <div class="frow"><div class="flabel">AD受託〜案件化</div><div class="fbarwrap"><div class="fbar" style="width:100%;">14件</div></div></div>
+          <div class="frow"><div class="flabel">候補選定〜TOP面談</div><div class="fbarwrap"><div class="fbar" style="width:66%;">9件</div></div></div>
+          <div class="frow"><div class="flabel">LOI／MOU</div><div class="fbarwrap"><div class="fbar" style="width:44%;">6件</div></div></div>
+          <div class="frow"><div class="flabel">DD</div><div class="fbarwrap"><div class="fbar" style="width:30%;">4件</div></div></div>
+          <div class="frow"><div class="flabel">最終契約〜クロージング</div><div class="fbarwrap"><div class="fbar" style="width:22%;">3件</div></div></div>
+        </div>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">機能間の連携</div><h3>案件を軸にした連携</h3>
+        <p>議事録で抽出した論点は、バリュエーション（時価修正）・資料依頼・DD・契約条項の各画面に「候補」として連携。登録の確定は担当者が行います。</p>
+        <div style="margin-top:8px;"><span class="chip">議事録 → 時価修正</span><span class="chip">議事録 → 資料依頼</span><span class="chip">DD指摘 → 契約条項</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 企業情報（リスト） ========== -->
+  <section class="screen" id="s-comp">
+    <div class="tabs">
+      <div class="tab on" onclick="compTab(0)" id="ct0">企業一覧</div>
+      <div class="tab" onclick="compTab(1)" id="ct1">担当者一覧</div>
+      <div class="tab" onclick="compTab(2)" id="ct2">過去商談履歴</div>
+    </div>
+    <div id="cpane0">
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px;">
+          <div class="kicker" style="margin:0;">企業一覧</div><h3 style="margin:0;">企業一覧（クリックで個別企業ページへ）</h3>
+          <span style="margin-left:auto;"><input class="txt" placeholder="キーワード検索" style="width:200px;"><select class="txt" style="margin-left:6px;"><option>業種：すべて</option></select></span>
+        </div>
+        <table class="ls">
+          <thead><tr><th>企業名</th><th>区分</th><th>業種</th><th>売上高</th><th>担当</th><th>最終活動</th><th>状態</th></tr></thead>
+          <tbody>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">近畿食品ホールディングス</b></td><td>買い手候補</td><td>食品卸</td><td>182億円</td><td>佐藤</td><td>本日（打診）</td><td><span class="badge deal">打診中</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">山田興産</b>（オーナー：山田様）</td><td>譲渡側顧客</td><td>食品卸</td><td>18.6億円</td><td>佐藤</td><td>8/12（面談）</td><td><span class="badge ok">商談進行中</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">西日本流通グループ</b></td><td>買い手候補</td><td>食品卸</td><td>96億円</td><td>佐藤</td><td>8/10（概要書開示）</td><td><span class="badge deal">検討中</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">浪速運輸</b></td><td>譲渡側候補</td><td>運送</td><td>11億円</td><td>鈴木</td><td>8/9（架電）</td><td><span class="badge warn">面談設定</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">関西中央銀行 法人部</b></td><td>紹介元</td><td>金融</td><td>—</td><td>鈴木</td><td>8/8（定例）</td><td><span class="badge ok">紹介 3件/年</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">協和工務店</b></td><td>譲渡側候補</td><td>建設</td><td>7.4億円</td><td>高橋</td><td>8/5（セミナー）</td><td><span class="badge gray">情報収集</span></td></tr>
+            <tr class="click" onclick="go('compdetail')"><td><b style="color:#0017C1;">梅田屋商店</b></td><td>買い手候補</td><td>食品卸</td><td>34億円</td><td>—</td><td>—</td><td><span class="badge ng">NG（競合取引先）</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:11px;">企業・担当者・過去商談・打診履歴・NG設定を法人番号で名寄せして一元管理。企業名をクリックすると、個別企業ページ（商談議事録・日報付き）が開きます。</div>
+      </div>
+    </div>
+    <div id="cpane1" style="display:none;">
+      <div class="card">
+        <div class="kicker">担当者一覧</div><h3>担当者情報（名刺取込で自動登録）</h3>
+        <table class="ls" style="margin-top:5px;">
+          <thead><tr><th>氏名</th><th>役職</th><th>企業</th><th>取込元</th><th>最終接触</th></tr></thead>
+          <tbody>
+            <tr><td><b>山本 隆之</b></td><td>経営企画部 部長</td><td>近畿食品ホールディングス</td><td>名刺（7/28 セミナー）</td><td>本日（打診送付先）</td></tr>
+            <tr><td><b>山田 一郎</b></td><td>代表取締役</td><td>山田興産</td><td>紹介（関西中央銀行）</td><td>8/12（面談）</td></tr>
+            <tr><td><b>田原 秀樹</b></td><td>社長室 室長</td><td>西日本流通グループ</td><td>名刺（8/1 面談）</td><td>8/10（概要書開示）</td></tr>
+            <tr><td><b>坂本 誠</b></td><td>代表取締役</td><td>浪速運輸</td><td>架電（8/2）</td><td>8/9（面談設定）</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:11px;">名刺を撮影するだけで担当者情報が企業ページに自動登録され、以降の商談日報・打診履歴が同じ担当者に紐づきます。</div>
+      </div>
+    </div>
+    <div id="cpane2" style="display:none;">
+      <div class="card">
+        <div class="kicker">過去商談履歴</div><h3>過去商談履歴（全社・自動記録）</h3>
+        <table class="ls" style="margin-top:5px;">
+          <thead><tr><th>日付</th><th>企業</th><th>種別</th><th>概要（AI要約）</th><th>担当</th></tr></thead>
+          <tbody>
+            <tr><td>本日</td><td>近畿食品ホールディングス</td><td><span class="badge deal">打診</span></td><td>PJ Orion ノンネーム打診 送信（自動記録）</td><td>佐藤</td></tr>
+            <tr><td>8/12</td><td>山田興産</td><td><span class="badge ok">面談</span></td><td>初回訪問。譲渡背景・希望条件をヒアリング。議事録生成済</td><td>佐藤</td></tr>
+            <tr><td>8/10</td><td>西日本流通グループ</td><td><span class="badge deal">開示</span></td><td>秘密保持契約締結 → 企業概要書を開示</td><td>佐藤</td></tr>
+            <tr><td>8/09</td><td>浪速運輸</td><td><span class="badge warn">架電</span></td><td>後継者不在の確認。面談 8/22 設定（通話メモ自動生成）</td><td>鈴木</td></tr>
+            <tr><td>8/02</td><td>近畿食品ホールディングス</td><td><span class="badge warn">架電</span></td><td>M&A方針の確認。関西圏の配送網強化に関心</td><td>佐藤</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:11px;">面談・架電・メール・打診はすべて商談日報として自動記録。担当者が変わっても履歴が組織に残ります。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 企業情報（個別企業ページ） ========== -->
+  <section class="screen" id="s-compdetail">
+    <span class="backlink" onclick="go('comp')">← 企業一覧に戻る</span>
+    <div class="two">
+      <div class="rcol">
+        <div class="card mb">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div><div class="kicker">企業ページ</div><h3 style="font-size:16px;">近畿食品ホールディングス</h3></div>
+            <span class="badge deal" style="margin-left:auto;">買い手候補・打診中</span>
+          </div>
+          <table class="ls" style="margin-top:9px;">
+            <tbody>
+              <tr><td style="width:140px; color:#626264;">TSR業種</td><td>食料・飲料卸売業（5211）</td><td style="width:140px; color:#626264;">売上高</td><td>18,200百万円（2025年）</td></tr>
+              <tr><td style="color:#626264;">所在地</td><td>大阪府大阪市中央区</td><td style="color:#626264;">代表者</td><td>橋本 和夫（61歳）</td></tr>
+              <tr><td style="color:#626264;">評点</td><td>58</td><td style="color:#626264;">従業員数</td><td>412名</td></tr>
+              <tr><td style="color:#626264;">担当</td><td>佐藤（M&A第1部）</td><td style="color:#626264;">利益相反チェック</td><td><b style="color:#115A36;">問題なし</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card mb">
+          <div class="kicker">担当者</div><h3>登録担当者</h3>
+          <table class="ls" style="margin-top:4px;">
+            <tbody>
+              <tr><td><b>山本 隆之</b>　経営企画部 部長</td><td>名刺取込（7/28）</td><td><span class="badge deal">打診送付先</span></td></tr>
+              <tr><td><b>橋本 和夫</b>　代表取締役</td><td>セミナー名簿</td><td><span class="badge gray">未接触</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="kicker">関連商談・打診</div><h3>関連商談・打診履歴</h3>
+          <div style="font-size:12px; color:#333; line-height:1.95; margin-top:4px;">
+            <div>・進行中：PJ Orion の買い手候補（優先度92・ネームクリア同意済）</div>
+            <div>・過去打診：2件（2025年・いずれも辞退＝価格目線）</div>
+            <div>・NG設定：なし</div>
+          </div>
+        </div>
+      </div>
+      <div class="lcol" style="width:380px;">
+        <div class="card" style="min-height:430px;">
+          <div class="kicker">商談議事録・日報</div><h3>商談議事録・日報（時系列・自動記録）</h3>
+          <div class="tl" style="margin-top:12px;">
+            <div class="ti"><div class="td">本日 10:24｜打診（自動記録）</div>PJ Orion ノンネーム打診を送信。宛先：山本部長。開封・返信を自動追跡中。</div>
+            <div class="ti"><div class="td">8/12｜同意記録</div>ネームクリア同意を取得（電話・佐藤）。同意記録を保存。</div>
+            <div class="ti"><div class="td">8/02｜架電（メモ自動生成）</div>M&A方針の確認。関西圏の配送網強化・仕入機能の内製化に関心。温度感：中。</div>
+            <div class="ti"><div class="td">7/28｜セミナー来場（名刺連携）</div>事業承継セミナーに山本部長が来場。名刺取込で担当者登録。</div>
+          </div>
+          <div class="note" style="margin-top:8px;">面談・架電・メール・打診は日報として自動記録され、この企業ページと関連商談の両方から参照できます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 商談管理（一覧） ========== -->
+  <section class="screen" id="s-pipe">
+    <div class="grid mb">
+      <div class="card kpi"><div class="kicker">滞留</div><div class="v" style="color:#AC3E00;">5<small>件</small></div><div class="d">滞留30日超（要対応）</div></div>
+      <div class="card kpi"><div class="kicker">リードタイム</div><div class="v">7.2<small>ヶ月</small></div><div class="d">受託〜成約 平均（直近12ヶ月）</div></div>
+      <div class="card kpi"><div class="kicker">表示切替</div><div class="v" style="font-size:14.5px; padding-top:5px;">全社 / チーム / 担当者</div><div class="d">ビュー切替（権限に応じて）</div></div>
+    </div>
+    <div class="kb mb">
+      <div class="col"><h4>AD受託〜案件化 <span class="cnt">14</span></h4>
+        <div class="dealcard" onclick="go('dealdetail')"><div class="nm">PJ Maple</div><div class="mt">建設・設備工事｜売上 8.2億円（譲渡側）</div><div class="ft"><span class="badge deal">案件化</span><span class="stall">滞留 6日</span></div></div>
+        <div class="dealcard" style="opacity:.7;"><div class="mt" style="margin:0;">…ほか 13件</div></div>
+      </div>
+      <div class="col"><h4>候補選定〜TOP面談 <span class="cnt">9</span></h4>
+        <div class="dealcard" onclick="go('dealdetail')" style="border-color:#0017C1;"><div class="nm">PJ Orion</div><div class="mt">食品卸売業（譲渡側）｜候補42社・クリア済5社</div><div class="ft"><span class="badge deal">候補選定</span><span class="stall">滞留 4日</span></div></div>
+        <div class="dealcard" onclick="go('dealdetail')"><div class="nm">PJ Aurora</div><div class="mt">調剤薬局（譲渡側）｜売上 6.1億円</div><div class="ft"><span class="badge deal">TOP面談</span><span class="stall warn">滞留 34日 ⚠</span></div></div>
+      </div>
+      <div class="col"><h4>LOI／MOU <span class="cnt">6</span></h4>
+        <div class="dealcard" onclick="go('dealdetail')"><div class="nm">PJ Camellia</div><div class="mt">自動車整備（譲渡側）｜意向表明 受領2社</div><div class="ft"><span class="badge deal">LOI/MOU</span><span class="stall">滞留 9日</span></div></div>
+      </div>
+      <div class="col"><h4>DD <span class="cnt">4</span></h4>
+        <div class="dealcard" onclick="go('dealdetail')"><div class="nm">PJ Blossom</div><div class="mt">人材派遣（譲渡側）｜財務・労務DD 実施中</div><div class="ft"><span class="badge deal">DD</span><span class="stall">滞留 18日</span></div></div>
+      </div>
+      <div class="col"><h4>最終契約〜クロージング <span class="cnt">3</span></h4>
+        <div class="dealcard" onclick="go('dealdetail')"><div class="nm">PJ Amber</div><div class="mt">受託開発（譲渡側）｜譲渡契約 修正2巡目</div><div class="ft"><span class="badge deal">最終契約</span><span class="stall">滞留 12日</span></div></div>
+      </div>
+    </div>
+    <div class="note">商談＝AD（アドバイザリー契約）締結済みの売り手企業・買い手企業との個別案件。カードをクリックすると個別商談ページ（タスク・論点・専門家コメント・日報の時系列）が開きます。フェーズ移行は必須成果物と専門家承認で自動判定され、滞留30日超はアラート表示されます。</div>
+  </section>
+
+  <!-- ========== 商談管理（個別商談ページ） ========== -->
+  <section class="screen" id="s-dealdetail">
+    <span class="backlink" onclick="go('pipe')">← 商談一覧に戻る</span>
+    <div class="card mb">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:13px;">
+        <div><div class="kicker" style="margin:0;">個別商談ページ</div><h3 style="margin:0; font-size:16px;">PJ Orion｜山田興産（食品卸売業・売上18.6億円・譲渡側）</h3></div>
+        <span class="badge deal" style="margin-left:auto;" id="ms-phase">現在：候補選定</span>
+      </div>
+      <div class="steps" id="ms-steps"></div>
+    </div>
+    <div class="two">
+      <div class="rcol">
+        <div class="grid mb">
+          <div class="card" style="flex:1.2;">
+            <div class="kicker">タスク（ToDo）</div><h3 id="ms-title">候補選定フェーズ｜完了条件</h3>
+            <div id="ms-todos" style="margin-top:8px;"></div>
+            <div style="font-size:11px; color:#4D4D4D;" id="ms-hint"></div>
+          </div>
+          <div class="card" style="flex:1;">
+            <div class="kicker">専門家レビュー</div><h3>社内専門家会議・士業承認</h3>
+            <div style="font-size:11.5px; color:#333; line-height:1.8; margin-top:4px;">
+              <div><b>社内専門家会議：</b>実施済（8/13）</div>
+              <div style="background:#F8F8FB; border-radius:7px; padding:8px 11px; margin:6px 0;">コメント：「大口販売先の基本契約書を<b>打診前に</b>確認すること。ノンネームシートの規模表記は範囲表記に修正。」</div>
+              <div><b>コメント対応：</b><span class="badge ok">対応済</span></div>
+              <div style="margin-top:8px;"><b>士業専門家の承認：</b><span class="badge warn" id="ms-appr-badge">承認待ち</span></div>
+            </div>
+            <div style="margin-top:10px;"><button class="btn pri sm" id="ms-apprbtn" onclick="approvePhase()" disabled>▶ 承認を記録して次のフェーズへ</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kicker">論点</div><h3>論点リスト（議事録・資料から自動抽出 → 担当者が確定）</h3>
+          <table class="ls" style="margin-top:5px;">
+            <thead><tr><th>論点</th><th>出所</th><th>連携先</th><th style="width:96px;">状態</th></tr></thead>
+            <tbody>
+              <tr><td>大口販売先1社への依存（28%）の説明整理</td><td>初回面談 8/12</td><td>概要書・Q&A</td><td><span class="badge ok">整理済</span></td></tr>
+              <tr><td>会長個人名義倉庫の権利関係</td><td>案件化インタビュー</td><td>スキーム相談・契約条項</td><td><span class="badge warn">検討中</span></td></tr>
+              <tr><td>保険積立金の解約返戻金 評価反映</td><td>初回面談 8/12</td><td>バリュエーション</td><td><span class="badge warn">資料待ち</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="lcol" style="width:380px;">
+        <div class="card" style="min-height:480px;">
+          <div class="kicker">時系列</div><h3>商談議事録・日報・コメント（時系列）</h3>
+          <div class="tl" style="margin-top:12px;">
+            <div class="ti"><div class="td">本日｜タスク</div>ネームクリア済み3社への打診文 最終確認（担当：佐藤）</div>
+            <div class="ti ex"><div class="td">8/13｜専門家コメント</div>社内専門家会議：大口販売先の基本契約書を打診前に確認。→ 資料依頼に追加済</div>
+            <div class="ti"><div class="td">8/12｜日報（面談・議事録生成済）</div>初回訪問。譲渡背景（後継者不在・68歳）、希望条件（雇用維持最優先）を確認。</div>
+            <div class="ti"><div class="td">8/08｜日報（AI下書き承認）</div>案件概要整理を確定。不足資料3件を資料依頼リストへ。</div>
+            <div class="ti"><div class="td">8/05｜打診（自動記録）</div>西日本流通グループ・摂津物産へノンネーム打診。摂津物産は検討中。</div>
+          </div>
+          <div class="note" style="margin-top:8px;">タスク・論点・専門家コメント・日報が1つの時系列に統合され、担当交代時もこのページだけで経緯を引き継げます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ソーシング ========== -->
+  <section class="screen" id="s-sourcing">
+    <div class="card mb">
+      <div class="kicker">リスト作成</div><h3>条件を指定してターゲットリストを作成（TSR / TDB 連携データ）</h3>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <select class="txt"><option>TSR業種：食料・飲料卸売業（5211）</option><option>一般貨物自動車運送業（4411）</option><option>調剤薬局（6031）</option></select>
+        <select class="txt"><option>売上規模：10〜50億円</option><option>〜10億円</option><option>50億円〜</option></select>
+        <select class="txt"><option>所在地：大阪府・兵庫県・京都府</option><option>関東</option><option>全国</option></select>
+        <select class="txt"><option>代表者年齢：60歳以上</option><option>65歳以上</option><option>指定なし</option></select>
+        <input class="txt" placeholder="キーワード（任意）" style="width:170px;">
+        <button class="btn pri sm" id="complistbtn" onclick="runCompList()">▶ リストを作成</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <div class="kicker" style="margin:0;">抽出結果</div><h3 style="margin:0;">ターゲットリスト</h3>
+        <span class="badge sec" style="margin-left:auto;" id="compstat">条件未実行</span>
+      </div>
+      <table class="ls">
+        <thead><tr><th>企業名</th><th>TSR業種</th><th>売上高</th><th>所在地</th><th>代表者年齢</th><th>評点</th><th>状態</th></tr></thead>
+        <tbody id="comptbl">
+          <tr><td colspan="7" style="color:#949494; padding:28px 8px;">上の条件を指定して「▶ リストを作成」を押すと、TSR/TDB連携データからここに候補が抽出されます。</td></tr>
+        </tbody>
+      </table>
+      <div id="compfoot" style="display:none; margin-top:11px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="btn pri sm" onclick="dlCSV()">▶ CSV出力（該当 128社）</span>
+          <span class="btn ghost sm">企業情報に一括登録</span>
+          <span style="font-size:11px; color:#4D4D4D;">自社の打診履歴・NG設定・担当を付与して出力。架電リスト・DM宛先にそのまま使えます。</span>
+        </div>
+      </div>
+      <div class="note" style="margin-top:11px;">抽出した企業は自社台帳（商談日報・名刺情報・打診履歴・NG設定）と法人番号で名寄せ。ソーシング活動の結果はKPIダッシュボードに自動反映されます。</div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：インタビュー準備 ========== -->
+  <section class="screen" id="s-prep">
+    <div class="grid mb">
+      <div class="card" style="flex:2;">
+        <div class="kicker">インタビュー</div><h3>ヒアリングシート・資料依頼リストを業種別に自動作成</h3>
+        <p>業種別のヒアリング項目（あらかじめ整備済みの型）からヒアリングシートを作成。議事録から抽出された追加論点・不足資料は「候補」として自動で挙がり、担当者が確認して確定します。</p>
+      </div>
+      <div class="card kpi"><div class="kicker">回収状況</div><div class="v">14<small>/18件</small></div><div class="d">資料依頼の回収状況</div><div class="prog"><div class="bar" style="width:78%;"></div></div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="kicker">ヒアリング</div><h3>ヒアリングシート（食品卸売）</h3>
+        <div class="ck" style="margin-top:6px;">
+          <div class="done">仕入先の集中度・リベート契約の有無</div>
+          <div class="done">販売先上位10社の構成・契約形態</div>
+          <div class="done">自社便／庸車の比率・ドライバー体制</div>
+          <div class="todo">在庫回転・廃棄ロスの管理方法</div>
+          <div class="todo">食品表示・許認可の遵守体制</div>
+          <div class="todo" style="color:#0017C1;">＋議事録から追加：会長個人名義倉庫の賃貸借条件 <span class="chip">8/12面談より</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker">資料依頼</div><h3>資料依頼リスト</h3>
+        <table class="ls" style="margin-top:4px;">
+          <thead><tr><th>資料</th><th style="width:96px;">状態</th></tr></thead>
+          <tbody>
+            <tr><td>決算書・勘定科目明細（3期）</td><td><span class="badge ok">受領済</span></td></tr>
+            <tr><td>保険証券・解約返戻金一覧</td><td><span class="badge warn">依頼中</span></td></tr>
+            <tr><td>大口販売先との基本契約書</td><td><span class="badge warn">依頼中</span></td></tr>
+            <tr><td>組織図・給与台帳</td><td><span class="badge ok">受領済</span></td></tr>
+            <tr><td>倉庫賃貸借契約（個人名義分）</td><td><span class="badge gray">候補（未確定）</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:9px;">依頼リストはWord/PDFで出力し、そのままオーナーに送付できます。受領した資料は商談に紐づけて保管。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：AI議事録 ========== -->
+  <section class="screen" id="s-minutes">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">手順 1</div><h3>場面を選択（6種）</h3>
+          <p style="margin-bottom:7px;">場面ごとに参加者・進行・見出し構成・論点抽出の粒度を切り替えます。</p>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div class="scene on" data-sc="0">初回訪問（譲渡オーナー）</div>
+            <div class="scene" data-sc="1">案件化インタビュー</div>
+            <div class="scene" data-sc="2">トップ面談</div>
+            <div class="scene" data-sc="3">DD（デューデリジェンス）</div>
+            <div class="scene" data-sc="4">通常商談</div>
+            <div class="scene" data-sc="5">社内会議</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kicker">手順 2</div><h3>音声データを投入</h3>
+          <div style="margin-top:7px; border:2px dashed #A9B4E8; border-radius:8px; padding:14px; text-align:center; font-size:12px; color:#4D4D4D;">
+            20260812_PJOrion_初回面談.m4a<br><span style="font-size:11px;">58分12秒 ／ アップロード完了</span>
+          </div>
+          <div style="margin-top:10px;"><button class="btn pri sm" id="mnbtn" onclick="runMinutes()">▶ 議事録を作成（AI）</button></div>
+          <div style="margin-top:8px; font-size:11px; color:#4D4D4D;">ボタンを押すと、選択中の場面に応じた議事録が実際に生成されます（デモ）。生成した議事録は商談ページの日報に自動登録されます。</div>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:480px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+            <div class="kicker" style="margin:0;">生成結果</div><h3 style="margin:0;" id="mn-title">議事録の下書き｜初回訪問（譲渡オーナー）</h3>
+            <span class="badge sec" style="margin-left:auto;" id="mnstat">生成前</span>
+          </div>
+          <div id="mn-body" style="font-size:12px; line-height:1.85; color:#333; min-height:200px;"><span style="color:#949494;">左の「▶ 議事録を作成（AI）」を押すと、ここに議事録が生成されます。</span></div>
+          <div style="margin-top:12px;" id="mn-links"></div>
+          <div class="note" style="margin-top:11px;">抽出した論点は自動登録しません。生成後に候補を確認・修正のうえ、<b>「どの内容を／どの機能の備考メモに登録するか」を担当者が選択</b>して連携します。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：案件概要整理 ========== -->
+  <section class="screen" id="s-intake">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">投入資料</div><h3>投入した資料</h3>
+          <div style="font-size:12px; color:#333; line-height:2.0; margin-top:4px;">
+            <div>☑ 面談メモ（20260812_初回面談.docx）</div>
+            <div>☑ 決算書3期分（PDF）</div>
+            <div>☑ 会社HP・会社案内</div>
+          </div>
+          <div style="margin-top:10px;"><button class="btn pri sm" id="intakebtn" onclick="runIntake()">▶ 案件概要を整理する（AI）</button></div>
+          <div style="margin-top:8px; font-size:11px; color:#4D4D4D;">ボタンを押すと、投入資料から案件概要が実際に生成されます（デモ）。</div>
+        </div>
+        <div class="card">
+          <div class="kicker">後工程への連携</div><h3>後工程への連携</h3>
+          <div><span class="chip">不足資料 → 資料依頼リスト</span><span class="chip">初期リスク → DD論点</span><span class="chip">財務 → 三期比較作成</span></div>
+          <p style="margin-top:6px;">確定した情報はそのまま商談台帳に登録され、以降の全機能が同じデータを参照します（転記作業なし）。</p>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:460px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+            <div class="kicker" style="margin:0;">生成結果</div><h3 style="margin:0;">案件概要（下書き）</h3>
+            <span class="badge sec" style="margin-left:auto;" id="intakestat">生成前</span>
+          </div>
+          <table class="ls"><tbody id="intaketbl">
+            <tr><td colspan="2" style="color:#949494; padding:30px 8px;">左の「▶ 案件概要を整理する（AI）」を押すと、ここに整理結果が生成されます。</td></tr>
+          </tbody></table>
+          <div class="note" style="margin-top:11px;">各項目は編集可能な下書き。確定すると商談台帳に反映され、変更履歴が監査記録に残ります。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：三期比較作成 ========== -->
+  <section class="screen" id="s-sanki">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">投入資料</div><h3>決算書を投入</h3>
+          <div style="font-size:12px; color:#333; line-height:2.0; margin-top:4px;">
+            <div>☑ 決算書 2024/3期（PDF・28頁）</div>
+            <div>☑ 決算書 2025/3期（PDF・27頁）</div>
+            <div>☑ 決算書 2026/3期（PDF・29頁）</div>
+            <div>☑ 勘定科目明細（3期分）</div>
+          </div>
+          <div style="margin-top:10px;"><button class="btn pri sm" id="sankibtn" onclick="runSanki()">▶ 三期比較を作成（AI）</button></div>
+          <div style="margin-top:8px; font-size:11px; color:#4D4D4D;">決算書を投入するだけで、読み取り・科目の対応付け・三期比較のドラフト作成まで自動で行います（デモで実際に動作）。</div>
+        </div>
+        <div class="card">
+          <div class="kicker">品質管理</div><h3>読み取りの確からしさ</h3>
+          <p>読み取り結果には科目ごとの確からしさを表示。低確度の科目（手書き・特殊様式）は要確認として色付けされ、担当者が原本と突合して確定します。</p>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:460px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+            <div class="kicker" style="margin:0;">生成結果</div><h3 style="margin:0;">三期比較（PL 要約・下書き）</h3>
+            <span class="badge sec" style="margin-left:auto;" id="sankistat">生成前</span>
+          </div>
+          <table class="fin"><tbody id="sankitbl">
+            <tr><td style="border:none; color:#949494; padding:30px 8px; text-align:left;">左の「▶ 三期比較を作成（AI）」を押すと、決算書の読み取り結果からここに三期比較が生成されます。</td></tr>
+          </tbody></table>
+          <div id="sankinote" style="display:none; margin-top:8px; font-size:11px; color:#333;">BS側も同時に作成済み（時価修正前）。科目の対応付けは編集可能で、確定するとバリュエーション画面に同期されます。Excel出力に対応。</div>
+          <div class="note" style="margin-top:11px;">作成された三期比較は<b>バリュエーション画面と同期</b>し、時価修正・正常収益力調整の土台になります（転記作業なし）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：バリュエーション ========== -->
+  <section class="screen" id="s-val">
+    <div class="grid mb">
+      <div class="card" style="flex:2;">
+        <div class="kicker">全体の流れ</div><h3>三期比較（作成画面と同期） → 時価修正・正常収益力調整 → 修正EBITDA／ネットデット → 価格レンジ</h3>
+        <p><b>計算はすべて確定的な計算ロジック</b>で実行し、AIは調整論点の抽出と説明文の作成に限定します（再現性・説明可能性の担保）。前提はすべて編集可能で、Excel出力に対応。</p>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">連携メモ</div><h3>議事録からの連携メモ</h3>
+        <div style="font-size:11.5px; color:#333; line-height:1.85;">
+          <div>・保険積立金の解約返戻金 要確認 <span class="chip">初回面談より</span></div>
+          <div>・役員報酬 適正水準への引直し <span class="chip">初回面談より</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid mb">
+      <div class="card" style="flex:1.3;">
+        <div class="kicker">調整</div><h3>時価修正・正常収益力調整（AIが候補を提示）</h3>
+        <table class="fin" style="margin-top:7px;">
+          <tr><th class="l" style="text-align:left;">単位：百万円</th><th>調整額</th><th>根拠</th></tr>
+          <tr class="hl"><td class="l">役員報酬 適正化差額</td><td>＋18</td><td class="l" style="font-size:10.5px;">議事録8/12・給与台帳</td></tr>
+          <tr class="hl"><td class="l">保険料（節税目的分）</td><td>＋6〜9</td><td class="l" style="font-size:10.5px;">保険証券（回収待ち）</td></tr>
+          <tr class="hl"><td class="l">一過性利益（補助金）</td><td>▲12</td><td class="l" style="font-size:10.5px;">2025/3期 雑収入明細</td></tr>
+          <tr><td class="l">保険積立金（時価修正）</td><td>＋42</td><td class="l" style="font-size:10.5px;">解約返戻金ベース</td></tr>
+          <tr><td class="l">土地含み益／引当不足 ほか</td><td>＋34</td><td class="l" style="font-size:10.5px;">路線価・退職給付試算</td></tr>
+          <tr class="tot"><td class="l">修正EBITDA（直近期）</td><td>162</td><td class="l"></td></tr>
+          <tr class="tot"><td class="l">時価純資産／ネットキャッシュ</td><td>612／188</td><td class="l"></td></tr>
+        </table>
+        <div style="margin-top:7px; font-size:11px; color:#333;">色付き行＝AIが提示した調整候補（採否は担当者が確定）。</div>
+      </div>
+      <div class="card" style="flex:1.2;">
+        <div class="kicker">算定手法</div><h3>算定手法（3手法）</h3>
+        <div class="tabs" style="margin-top:7px;">
+          <div class="tab on" data-m="0" style="min-width:132px;">時価純資産＋営業権</div>
+          <div class="tab" data-m="1" style="min-width:132px;">EBITDA倍率</div>
+          <div class="tab" data-m="2" style="min-width:132px;">簡易DCF（参考）</div>
+        </div>
+        <div class="methodpane on" id="m0">
+          <div><span class="subtab on" data-gw="0" onclick="selGW(0)">年買法</span><span class="subtab" data-gw="1" onclick="selGW(1)">超過収益法</span></div>
+          <div class="gwpane on" id="gw0">
+            <table class="fin">
+              <tr><td class="l">時価純資産</td><td>612</td></tr>
+              <tr><td class="l">修正実質利益（3期平均）</td><td>128</td></tr>
+              <tr><td class="l">持続年数（年買法）</td><td>2〜4年</td></tr>
+              <tr class="sub"><td class="l">営業権</td><td>256〜512</td></tr>
+              <tr class="tot"><td class="l">株式価値レンジ</td><td>868〜1,124</td></tr>
+            </table>
+            <p style="margin-top:7px;">中小M&A実務の標準手法。持続年数は業種・顧客集中度・キーマン依存度を踏まえて設定します。</p>
+          </div>
+          <div class="gwpane" id="gw1">
+            <table class="fin">
+              <tr><td class="l">修正実質利益（3期平均）</td><td>128</td></tr>
+              <tr><td class="l">−時価純資産×期待利回り5%</td><td>▲31</td></tr>
+              <tr><td class="l">超過収益 × 持続年数 3〜5年</td><td>97 × 3〜5</td></tr>
+              <tr class="sub"><td class="l">営業権</td><td>291〜485</td></tr>
+              <tr class="tot"><td class="l">株式価値レンジ</td><td>903〜1,097</td></tr>
+            </table>
+            <p style="margin-top:7px;">超過収益法：正常な資本収益を上回る部分のみを営業権として評価。期待利回り・持続年数は編集可能です。</p>
+          </div>
+        </div>
+        <div class="methodpane" id="m1">
+          <table class="fin">
+            <tr><td class="l">修正EBITDA（直近期）</td><td>162</td></tr>
+            <tr><td class="l">倍率（類似取引）</td><td>4.0〜5.5倍</td></tr>
+            <tr class="sub"><td class="l">事業価値</td><td>648〜891</td></tr>
+            <tr><td class="l">＋ネットキャッシュ</td><td>188</td></tr>
+            <tr class="tot"><td class="l">株式価値レンジ</td><td>836〜1,079</td></tr>
+          </table>
+          <p style="margin-top:7px;">類似会社・類似取引のレンジ根拠を注記として保持し、買い手への説明に利用できます。</p>
+        </div>
+        <div class="methodpane" id="m2">
+          <table class="fin">
+            <tr><td class="l">FCF（正常収益力ベース）</td><td>98〜110</td></tr>
+            <tr><td class="l">割引率（想定）</td><td>8〜10%</td></tr>
+            <tr class="sub"><td class="l">事業価値</td><td>710〜930</td></tr>
+            <tr class="tot"><td class="l">株式価値レンジ（参考）</td><td>898〜1,118</td></tr>
+          </table>
+          <p style="margin-top:7px;">簡易DCFは参考値の位置づけ。前提（成長率・割引率）は明示のうえExcelに出力します。</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kicker">価格レンジ</div><h3>株式価値レンジ（3手法の重ね合わせ）</h3>
+      <div class="range">
+        <div class="rail"></div>
+        <div class="band" style="left:18%; width:58%;"></div>
+        <div class="tick" style="left:18%;">836<br><b>下限</b></div>
+        <div class="tick" style="left:47%;">約950<br><b>中央値</b></div>
+        <div class="tick" style="left:76%;">1,124<br><b>上限</b></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+        <span class="btn ghost sm">Excel出力（算定シート）</span>
+        <span style="font-size:11px; color:#333;">単位：百万円。レンジ・前提は編集可能。最終の提示価格の判断は担当者が行います。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 案件化：ノンネーム・概要書 ========== -->
+  <section class="screen" id="s-im">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">業種別の型</div><h3>業種別の企業概要書テンプレートを選択</h3>
+          <p style="margin-bottom:7px;">業種ごとに概要書の記載論点・スライド構成・事業フロー図の「型」をテンプレートとして事前整備（初期17業種分を実装済み）。案件の業種を選ぶと対応する型で下書きします。</p>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div class="scene on">卸売（食品）</div>
+            <div class="scene">運送業</div>
+            <div class="scene">調剤</div>
+            <div class="scene">工事業（建設・設備）</div>
+            <div class="scene" style="color:#949494;">…ほか13業種</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kicker">記載論点</div><h3>テンプレートが持つ記載論点（卸売の例）</h3>
+          <div style="font-size:11.5px; color:#333; line-height:1.85;">
+            <div>・仕入先／販売先の集中度と取引年数</div>
+            <div>・物流機能（自社便／庸車）と拠点網</div>
+            <div>・在庫回転・与信管理の状況</div>
+            <div>・許認可・食品表示関連の遵守状況</div>
+          </div>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:480px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div class="kicker" style="margin:0;">概要書の作成</div><h3 style="margin:0;">企業概要書の下書き｜PJ Orion</h3>
+            <span class="badge sec" style="margin-left:auto;">セクション承認 3/6</span>
+          </div>
+          <table class="ls">
+            <thead><tr><th>セクション</th><th>内容</th><th style="width:104px;">状態</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. エグゼクティブサマリー</b></td><td>基本情報・沿革・譲渡理由・希望条件</td><td><span class="badge ok">承認済</span></td></tr>
+              <tr><td><b>2. 事業内容</b></td><td>商流図（業種の型から自動生成）・取扱商材・拠点網</td><td><span class="badge ok">承認済</span></td></tr>
+              <tr><td><b>3. 事業所・不動産・設備</b></td><td>物流拠点・車両・賃貸借条件</td><td><span class="badge ok">承認済</span></td></tr>
+              <tr><td><b>4. 組織・従業員</b></td><td>組織図・人員構成・キーマン・労務論点</td><td><span class="badge warn">確認中</span></td></tr>
+              <tr><td><b>5. 財務情報</b></td><td>三期比較・修正EBITDA（バリュエーション画面と同期）</td><td><span class="badge warn">確認中</span></td></tr>
+              <tr><td><b>6. 業種固有スライド</b></td><td>仕入先・販売先の集中度分析／与信・在庫管理</td><td><span class="badge gray">下書き</span></td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            <span class="btn pri sm">▶ PowerPoint 出力</span>
+            <span class="btn ghost sm">Word 出力</span><span class="btn ghost sm">PDF 出力</span>
+          </div>
+          <div class="note" style="margin-top:11px;">財務セクションはバリュエーションの確定値と同期し、二重入力・転記ミスを排除。出力様式は貴社の現行の概要書フォーマットに合わせて開発します。ノンネームシートも同じ商談データから生成（書きすぎチェック付き）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== マッチング：ロングリスト作成 ========== -->
+  <section class="screen" id="s-list">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">条件設定</div><h3>抽出条件</h3>
+          <div style="font-size:12px; color:#333; line-height:2.1; margin-top:4px;">
+            <div>業種：<span class="chipg">食品卸（同業）</span><span class="chipg">外食向け卸（隣接）</span><span class="chipg">投資会社</span></div>
+            <div>地域：<span class="chipg">関西</span><span class="chipg">首都圏</span></div>
+            <div>売上規模：<span class="chipg">30億円以上</span></div>
+            <div>観点：<span class="chipg">配送網の補完</span><span class="chipg">仕入統合</span></div>
+          </div>
+          <div style="margin-top:10px;"><button class="btn pri sm" id="listbtn" onclick="runList()">▶ ロングリストを作成（AI）</button></div>
+          <div style="margin-top:8px; font-size:11px; color:#4D4D4D;">ボタンを押すと、条件と商談情報から候補が実際に生成されます（デモ）。</div>
+        </div>
+        <div class="card">
+          <div class="kicker">自動除外</div><h3>除外ルール</h3>
+          <p>NG設定先・過去打診済（辞退含む）・利益相反先を自動で除外。除外の理由は候補ごとに記録され、監査記録に残ります。</p>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:460px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+            <div class="kicker" style="margin:0;">生成結果</div><h3 style="margin:0;">ロングリスト（下書き）｜PJ Orion</h3>
+            <span class="badge sec" style="margin-left:auto;" id="liststat">生成前</span>
+          </div>
+          <table class="ls">
+            <thead><tr><th>候補企業</th><th>分類</th><th>買収の狙い（AI仮説）</th><th style="width:52px;">優先度</th></tr></thead>
+            <tbody id="listtbl">
+              <tr><td colspan="4" style="color:#949494; padding:30px 8px;">左の「▶ ロングリストを作成（AI）」を押すと、ここに候補が生成されます。</td></tr>
+            </tbody>
+          </table>
+          <div id="listfoot" style="display:none; margin-top:10px;">
+            <span class="badge gray">計42社を生成（NG・既打診・利益相反 7社を自動除外）</span>
+            <div style="margin-top:10px;"><span class="btn pri sm" onclick="go('match')">▶ 一括提案画面へ引き継ぐ</span></div>
+          </div>
+          <div class="note" style="margin-top:11px;">候補・優先度・買収の狙いは編集可能。確定したリストは一括提案画面に引き継がれ、ネームクリア→一斉打診に進みます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== マッチング：一括提案 ========== -->
+  <section class="screen" id="s-match">
+    <div class="grid mb">
+      <div class="card" style="flex:2.2;">
+        <div class="kicker">手順</div><h3>ネームクリア → ノンネーム一斉打診（ロングリストから引き継ぎ）</h3>
+        <p>ロングリスト作成画面で生成・確定した候補について、譲渡オーナーの同意（ネームクリア）を候補ごとに記録し、<b>同意済みの候補のみ</b>打診対象に選択できます。宛先別の打診文とノンネームシートを自動生成して一括送信します。</p>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">同意記録</div><h3>ネームクリア同意の記録</h3>
+        <p>同意の取得日・方法を候補単位で記録。説明記録のPDF出力にも対応し、説明責任の証跡になります。</p>
+      </div>
+    </div>
+    <div class="card mb">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+        <div class="kicker" style="margin:0;">候補リスト</div>
+        <h3 style="margin:0;">PJ Orion｜候補 42社中 上位を表示</h3>
+        <span class="badge gray" style="margin-left:auto;">NG・既打診・利益相反 7社を自動除外済</span>
+      </div>
+      <table class="ls" id="lltable">
+        <thead><tr>
+          <th style="width:34px;">選択</th><th>候補企業</th><th>分類</th><th>買収の狙い（AI仮説）</th>
+          <th style="width:52px;">優先度</th><th>ネームクリア</th><th>打診状況</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" class="pick" checked></td><td><b>近畿食品ホールディングス</b></td><td>同業（卸）</td><td>関西圏の配送網補完・仕入統合による原価率改善</td><td class="mono">92</td><td><span class="badge ok">同意済 8/12</span></td><td class="st"><span class="badge gray">未打診</span></td></tr>
+          <tr><td><input type="checkbox" class="pick" checked></td><td><b>カネマツ商事</b></td><td>隣接（外食向け）</td><td>外食チェーン向け販路への商材相互販売</td><td class="mono">88</td><td><span class="badge ok">同意済 8/12</span></td><td class="st"><span class="badge gray">未打診</span></td></tr>
+          <tr><td><input type="checkbox" class="pick" checked></td><td><b>旭キャピタルパートナーズ</b></td><td>投資会社</td><td>業界再編の中核構想・追加買収の受け皿</td><td class="mono">84</td><td><span class="badge ok">同意済 8/13</span></td><td class="st"><span class="badge gray">未打診</span></td></tr>
+          <tr class="sent"><td></td><td><b>西日本流通グループ</b></td><td>同業（卸）</td><td>首都圏シェア拡大・物流拠点の相互活用</td><td class="mono">90</td><td><span class="badge ok">同意済 8/05</span></td><td><span class="badge deal">秘密保持契約・概要書開示済</span></td></tr>
+          <tr class="sent"><td></td><td><b>摂津物産</b></td><td>異業種（物流）</td><td>川上進出による荷主獲得</td><td class="mono">79</td><td><span class="badge ok">同意済 8/05</span></td><td><span class="badge warn">打診済・検討中</span></td></tr>
+          <tr><td></td><td><b>タカラ食品工業</b></td><td>同業（メーカー）</td><td>直販チャネル獲得</td><td class="mono">76</td><td><span class="badge warn">オーナー確認中</span></td><td><span class="badge gray">—</span></td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex; align-items:center; gap:14px; margin-top:12px;">
+        <button class="btn pri" id="sendbtn" onclick="sendNN()">▶ 選択した <span id="pickcnt">3</span>社に ノンネーム打診を送信</button>
+        <span style="font-size:11px; color:#4D4D4D;">宛先別の打診文＋ノンネームシート（PDF）を自動生成して一括送信。送信・開封・返信は提案結果管理に自動反映。</span>
+      </div>
+      <div class="note" style="margin-top:11px;">送信前チェック（AI）：ノンネームシートの「書きすぎ」検知 — 地域×業種×規模の組合せで対象が特定され得る記載 <b>0件</b>／ネームクリア未了の宛先 <b>0件</b>。送信操作は監査記録に残ります。</div>
+    </div>
+    <div class="grid">
+      <div class="card" style="flex:1.3;">
+        <div class="kicker">文面の下書き</div><h3>打診文の下書き（近畿食品ホールディングス宛）</h3>
+        <div style="font-size:11.5px; color:#333; line-height:1.8; background:#F8F8FB; border:1px solid #E6E6E6; border-radius:8px; padding:11px 13px; margin-top:8px;">
+          ご担当者様<br><br>いつもお世話になっております。貴社が関西圏での配送網強化と仕入機能の内製化を進めておられる旨を踏まえ、親和性の高い食品卸売業(年商18億円規模・無借金経営)の譲渡案件についてご紹介の機会を頂きたく、ノンネーム概要を添付いたします。──<span style="color:#949494;">（宛先ごとの買収の狙いを反映して自動生成）</span>
+        </div>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">送信後の追跡</div><h3>送信後の自動追跡</h3>
+        <div style="font-size:11.5px; color:#333; line-height:1.95; margin-top:4px;">
+          <div>・開封／返信を提案結果管理に反映</div>
+          <div>・返信から温度感を分類（前向き／情報待ち／辞退）</div>
+          <div>・辞退理由を分類して蓄積 → 候補リスト精度の改善に利用</div>
+          <div>・秘密保持契約の締結 → 概要書開示を同一画面で管理</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== マッチング：提案結果管理 ========== -->
+  <section class="screen" id="s-result">
+    <div class="grid mb">
+      <div class="card kpi"><div class="kicker">打診済</div><div class="v">5<small>社</small></div><div class="d">PJ Orion 打診済（累計）</div></div>
+      <div class="card kpi"><div class="kicker">開封率</div><div class="v">80<small>%</small></div><div class="d">4/5社が開封</div></div>
+      <div class="card kpi"><div class="kicker">前向き</div><div class="v">2<small>社</small></div><div class="d">返信の温度感：前向き</div></div>
+      <div class="card kpi"><div class="kicker">秘密保持契約</div><div class="v">1<small>社</small></div><div class="d">締結 → 概要書開示済</div></div>
+    </div>
+    <div class="card">
+      <div class="kicker">提案結果</div><h3>提案結果一覧（開封・返信・温度感を自動追跡）</h3>
+      <table class="ls" style="margin-top:5px;">
+        <thead><tr><th>候補企業</th><th>打診日</th><th>開封</th><th>返信</th><th>温度感（AI分類）</th><th>辞退理由</th><th>次アクション</th></tr></thead>
+        <tbody>
+          <tr><td><b>西日本流通グループ</b></td><td>8/05</td><td>8/05</td><td>8/06</td><td><span class="badge ok">前向き</span></td><td>—</td><td>概要書開示済 → 初期質問対応中</td></tr>
+          <tr><td><b>摂津物産</b></td><td>8/05</td><td>8/06</td><td>8/08</td><td><span class="badge warn">情報待ち</span></td><td>—</td><td>業界動向の補足資料を送付（8/16 予定）</td></tr>
+          <tr><td><b>近畿食品ホールディングス</b></td><td>本日</td><td>—</td><td>—</td><td><span class="badge gray">未開封</span></td><td>—</td><td>3営業日後に追客文面を自動提案</td></tr>
+          <tr><td><b>カネマツ商事</b></td><td>本日</td><td>—</td><td>—</td><td><span class="badge gray">未開封</span></td><td>—</td><td>—</td></tr>
+          <tr class="sent"><td><b>浪花フーズ</b>（2025年打診）</td><td>2025/11</td><td>済</td><td>済</td><td><span class="badge ng">辞退</span></td><td>価格目線の乖離</td><td>辞退理由を蓄積 → リスト精度改善に反映</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:11px;">開封・返信は自動で反映され、返信文から温度感をAIが分類。辞退理由の蓄積が次回以降のロングリスト精度を高めます。停滞先には追客文面を自動提案します。</div>
+    </div>
+  </section>
+
+  <!-- ========== エグゼキューション：LOI・MOU ========== -->
+  <section class="screen" id="s-loi">
+    <div class="grid mb">
+      <div class="card" style="flex:2;"><div class="kicker">エグゼキューション</div><h3>意向表明（LOI）・基本合意（MOU）の独自ドラフト作成</h3><p>商談条件・トップ面談議事録・企業概要書（IM）を参照して、案件固有の条項ドラフトを作成。<b>確定した条件は株式譲渡契約ドラフトに自動で引き継がれ</b>、反映漏れを確認できます。弁護士確認前の下書きである旨を常時明示します。</p></div>
+      <div class="card" style="flex:1;"><div class="kicker">進捗</div><h3>PJ Camellia</h3><p>意向表明 受領2社 → 基本合意の下書き作成中（優先交渉先：東海オートグループ）</p></div>
+    </div>
+    <div class="card">
+      <div class="kicker">条項の下書き</div><h3>基本合意 主要条件（下書き 第2版）｜参照：トップ面談議事録・IM・評価書</h3>
+      <table class="ls" style="margin-top:5px;">
+        <tbody>
+          <tr><td style="width:150px;"><b>スキーム</b></td><td>株式譲渡（発行済株式の100%）</td><td style="width:96px;"><span class="badge ok">合意済</span></td></tr>
+          <tr><td><b>譲渡価格</b></td><td>950百万円を基準とし、DDの結果を踏まえ最終契約で確定</td><td><span class="badge ok">合意済</span></td></tr>
+          <tr><td><b>独占交渉期間</b></td><td>本合意締結日から3ヶ月間</td><td><span class="badge warn">協議中</span></td></tr>
+          <tr><td><b>役員・従業員の処遇</b></td><td>全従業員の雇用・処遇を原則維持。代表は12ヶ月の引継ぎに協力</td><td><span class="badge ok">合意済</span></td></tr>
+          <tr><td><b>DDへの協力</b></td><td>財務・税務・労務・法務DDに誠実に協力する</td><td><span class="badge ok">合意済</span></td></tr>
+        </tbody>
+      </table>
+      <div class="warnnote" style="margin-top:11px;">本下書きは弁護士確認前です。トップ面談議事録（7/30）の合意事項との差分：役員退職慰労金の取扱いが未反映 → <b>反映候補として提示中</b>。</div>
+    </div>
+  </section>
+
+  <!-- ========== エグゼキューション：SPA ========== -->
+  <section class="screen" id="s-spa">
+    <div class="grid mb">
+      <div class="card" style="flex:2;"><div class="kicker">エグゼキューション</div><h3>株式譲渡契約（SPA）の独自ドラフトと論点整理</h3><p>基本合意の条件・<b>DDレポート・企業概要書（IM）を参照して</b>案件固有の契約書ドラフトを作成。DD指摘事項（個人名義資産・取引先の同意条項・労務論点等）の条項への反映状況を自動で確認し、漏れを警告します。弁護士確認前の下書きである旨を常時明示します。</p></div>
+      <div class="card kpi"><div class="kicker">反映状況</div><div class="v">11<small>/12論点</small></div><div class="d">DD論点の条項反映状況</div><div class="prog"><div class="bar" style="width:92%;"></div></div></div>
+    </div>
+    <div class="grid">
+      <div class="card" style="flex:1.4;">
+        <div class="kicker">条項構成</div><h3>条項構成（下書き 第1版）｜参照：MOU・DDレポート・議事録</h3>
+        <table class="ls" style="margin-top:5px;">
+          <thead><tr><th>条項</th><th>連携元</th><th style="width:100px;">状態</th></tr></thead>
+          <tbody>
+            <tr><td>譲渡価格・価格調整（ネットデット調整）</td><td>基本合意／バリュエーション</td><td><span class="badge ok">反映済</span></td></tr>
+            <tr><td>表明保証：労務（残業代計算の適法性）</td><td>DDレポート（労務）</td><td><span class="badge ok">反映済</span></td></tr>
+            <tr><td>前提条件：個人名義倉庫の権利関係確定</td><td>DDレポート／スキーム相談</td><td><span class="badge ok">反映済</span></td></tr>
+            <tr><td>主要取引先の契約継続同意（COC条項）の取得</td><td>DDレポート（主要契約3件）</td><td><span class="badge warn">1件 未反映 ⚠</span></td></tr>
+            <tr><td>競業避止・キーマン条項（センター長）</td><td>議事録／企業概要書</td><td><span class="badge ok">反映済</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="flex:1;">
+        <div class="kicker">警告</div><h3>反映漏れの警告</h3>
+        <div class="warnnote">DDで検出した主要契約のCOC条項3件のうち、<b>リース契約（車両22台）の承諾取得が前提条件に未反映</b>です。条項案を作成しますか？</div>
+        <div style="margin-top:9px;"><span class="btn pri sm">▶ 条項案を作成</span>　<span class="btn ghost sm">対応不要として記録</span></div>
+        <div class="note" style="margin-top:11px;">本画面の出力はすべて弁護士確認前の下書きです。最終化の判断・修正は必ず弁護士が行います。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== エグゼキューション：クロージング ========== -->
+  <section class="screen" id="s-close">
+    <div class="grid mb">
+      <div class="card" style="flex:2;"><div class="kicker">エグゼキューション</div><h3>クロージング書類の作成・前提条件の充足管理</h3><p>契約書の前提条件・成約当日の必要書類を一覧化し、書類の下書き（議事録・辞任届・譲渡承認関連等）を<b>SPA・DDレポートを参照して</b>商談データから作成。当日の抜け漏れを防ぎます。</p></div>
+      <div class="card kpi"><div class="kicker">準備状況</div><div class="v">16<small>/21件</small></div><div class="d">PJ Amber 書類準備状況</div><div class="prog"><div class="bar" style="width:76%;"></div></div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="kicker">前提条件</div><h3>前提条件の充足状況</h3>
+        <div class="ck" style="margin-top:5px;">
+          <div class="done">株式譲渡承認（取締役会議事録）</div>
+          <div class="done">主要取引先の契約継続同意 取得（3/3件）</div>
+          <div class="done">個人名義資産の権利関係確定</div>
+          <div class="todo">金融機関の経営者保証解除の同意</div>
+          <div class="todo">許認可の承継手続（食品営業許可）</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker">書類一覧</div><h3>クロージング書類チェックリスト（抜粋）</h3>
+        <table class="ls" style="margin-top:4px;">
+          <tbody>
+            <tr><td>株式譲渡承認 取締役会議事録</td><td style="width:110px;"><span class="badge ok">下書き作成済</span></td></tr>
+            <tr><td>役員の辞任届・就任承諾書</td><td><span class="badge ok">下書き作成済</span></td></tr>
+            <tr><td>株主名簿の書換請求書・株主名簿</td><td><span class="badge ok">下書き作成済</span></td></tr>
+            <tr><td>会社代表印・通帳・重要書類の引渡目録</td><td><span class="badge warn">作成中</span></td></tr>
+            <tr><td>クロージングメモランダム（当日次第）</td><td><span class="badge gray">未着手</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:9px;">書類は弁護士・司法書士の確認を前提とした下書き。完了後、商談は成約処理され、成約データがKPI・ナレッジに蓄積されます。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 専門相談：AIチャット ========== -->
+  <section class="screen" id="s-chat">
+    <div class="grid mb">
+      <div class="card" style="flex:2;">
+        <div class="kicker">専用環境</div><h3>専用環境内のAIチャット（商談の情報を踏まえて回答）</h3>
+        <p>社内資料・商談情報を安心して投入できるチャット。商談を選択すると、その商談の議事録・財務・打診状況を踏まえた回答を生成します。入出力は商談単位で記録され、AIの学習には使用されません。<b>下の入力欄に質問を入れると、実際に動作します。</b></p>
+      </div>
+      <div class="card" style="flex:1;"><div class="kicker">参照中の商談</div><h3>参照中の商談</h3><p><span class="badge deal">PJ Orion</span>　議事録2件・三期比較・候補リストを参照可能</p></div>
+    </div>
+    <div class="card">
+      <div class="chatwrap" id="chatlog">
+        <div class="msg user">PJ Orionで、買い手候補への説明用に「大口販売先1社への依存（28%）」のリスクをどう整理すべき？</div>
+        <div class="msg ai"><div class="who">AI ─ 専用環境</div>初回面談議事録と三期比較を踏まえると、次の3点で整理できます。(1) 依存度の推移：直近3期で31%→29%→28%と低下傾向にあり、新規口座の開拓が進んでいる事実を先に提示。(2) 契約実態：当該販売先とは基本契約が継続 — 契約書の有無・解約条項は資料依頼リストに未収載のため追加を推奨します。(3) 統合後の緩和策：買い手の販路との重複が小さい候補（カネマツ商事など）には、依存度が実質的に下がる筋書きを提示可能。<span class="src">参照：初回面談議事録（8/12）／三期比較 v2 ─ 出力は下書きです。開示前に必ず担当者が確認してください。</span></div>
+      </div>
+      <div class="chatinput"><input id="chatin" placeholder="質問を入力してください（例：この商談の想定スキームの論点は？）"><span class="btn pri" onclick="sendChat()">送信</span></div>
+    </div>
+  </section>
+
+  <!-- ========== 専門相談：AI壁打ち（スキーム相談） ========== -->
+  <section class="screen" id="s-scheme">
+    <div class="grid mb">
+      <div class="card" style="flex:2;"><div class="kicker">専門相談</div><h3>AI壁打ち（スキーム相談）→ 社内士業へのエスカレーション</h3><p>商談データ（株主構成・資産構成・希望条件）を踏まえて、株式譲渡・事業譲渡・会社分割等の比較を整理。壁打ちの内容は<b>ワンクリックで社内士業（税理士・弁護士等）にエスカレーション</b>でき、相談履歴・商談情報が共有されます。<b>下の入力欄に質問を入れると、実際に動作します。</b></p></div>
+      <div class="card" style="flex:1;"><div class="kicker">参照中の商談</div><h3>参照中の商談</h3><p><span class="badge deal">PJ Orion</span>　株主：代表90%・親族10%／個人名義倉庫あり</p></div>
+    </div>
+    <div class="card">
+      <div class="chatwrap" id="schemelog">
+        <div class="msg user">会長個人名義の倉庫を会社が無償使用している。株式譲渡の場合、この倉庫はどう扱うのが一般的？</div>
+        <div class="msg ai"><div class="who">AI ─ スキーム相談</div>一般的な選択肢は3つです。(1) 譲渡前に会社が買い取る（時価取引・譲渡所得課税に留意）、(2) 成約後も賃貸借契約を締結して継続使用（適正賃料の設定が必要）、(3) 買い手が個人から直接取得。本件は倉庫が物流機能の中核であるため、買い手は (1) または (3) で権利関係の確定を求める可能性が高く、意向表明の前提条件に含める整理が考えられます。いずれも税務影響が大きいため税理士の確認が必須です。<span class="src">この回答は下書きです。税理士・弁護士の確認前に外部提示しないでください。</span></div>
+      </div>
+      <div class="chatinput"><input id="schemein" placeholder="スキームに関する質問を入力してください"><span class="btn pri" onclick="sendScheme()">送信</span></div>
+      <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+        <button class="btn ghost sm" id="escbtn" onclick="escalate()">▶ この相談を社内士業にエスカレーション</button>
+        <span style="font-size:11px; color:#4D4D4D;">相談履歴・商談情報・論点整理が士業専門家に共有され、回答は商談ページの時系列に記録されます。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 専門相談：契約書・書類チェック ========== -->
+  <section class="screen" id="s-ccheck">
+    <div class="two">
+      <div class="lcol">
+        <div class="card">
+          <div class="kicker">投入書類</div><h3>チェック対象の書類を投入</h3>
+          <div style="margin-top:7px; border:2px dashed #A9B4E8; border-radius:8px; padding:14px; text-align:center; font-size:12px; color:#4D4D4D;">
+            株式譲渡契約書_PJAmber_v3.docx<br><span style="font-size:11px;">買い手側弁護士からの修正版 ／ アップロード完了</span>
+          </div>
+          <div style="margin-top:10px;"><button class="btn pri sm" id="ccheckbtn" onclick="runCheck()">▶ AIチェックを実行</button></div>
+          <div style="margin-top:8px; font-size:11px; color:#4D4D4D;">契約書・クロージング書類の修正版を投入すると、前版との差分・リスク条項・欠落条項を実際にチェックします（デモ）。</div>
+        </div>
+        <div class="card">
+          <div class="kicker">チェック観点</div><h3>チェックの観点</h3>
+          <div style="font-size:11.5px; color:#333; line-height:1.9;">
+            <div>・前版からの変更点（有利／不利の分類）</div>
+            <div>・基本合意・DDレポートとの整合</div>
+            <div>・標準条項との比較（欠落・過大な義務）</div>
+            <div>・クロージング書類の記載不備・日付整合</div>
+          </div>
+        </div>
+      </div>
+      <div class="rcol">
+        <div class="card" style="min-height:460px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:9px;">
+            <div class="kicker" style="margin:0;">チェック結果</div><h3 style="margin:0;">指摘一覧（下書き）</h3>
+            <span class="badge sec" style="margin-left:auto;" id="ccstat">実行前</span>
+          </div>
+          <div id="cclist" style="min-height:220px;"><span style="color:#949494; font-size:12px;">左の「▶ AIチェックを実行」を押すと、ここに指摘が表示されます。</span></div>
+          <div id="ccfoot" style="display:none; margin-top:10px;">
+            <button class="btn pri sm" onclick="toast('社内士業（弁護士）にレビューを依頼しました。指摘一覧・原本・商談情報が共有されます。')">▶ 社内士業にレビュー依頼</button>
+          </div>
+          <div class="note" style="margin-top:11px;">AIの指摘は下書きです。最終判断は必ず士業専門家が行い、依頼・回答の履歴は商談ページの時系列に記録されます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ダッシュボード ========== -->
+  <section class="screen" id="s-kpidash">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:11px;">
+      <div class="tabs" style="margin:0;">
+        <div class="tab on" id="kv0" onclick="kpiView(0)">メンバービュー（M&A第1部）</div>
+        <div class="tab" id="kv1" onclick="kpiView(1)">管理者ビュー（経営・部署別）🔒</div>
+      </div>
+      <span style="margin-left:auto; font-size:11px; color:#626264; font-weight:700;">表示期間：</span>
+      <span class="subtab" id="pd0" onclick="setPeriod(0)">週次</span>
+      <span class="subtab on" id="pd1" onclick="setPeriod(1)">月次</span>
+      <span class="subtab" id="pd2" onclick="setPeriod(2)">年度</span>
+    </div>
+
+    <div id="kpane0">
+      <div class="grid mb">
+        <div class="card kpi"><div class="kicker">架電数（自分）</div><div class="v"><span id="pv0">412</span><small>件</small></div><div class="d"><span id="pl0">今月</span> ／ 部内 1位</div><div class="tr up">▲ 前期比 +9%</div></div>
+        <div class="card kpi"><div class="kicker">商談数（自分）</div><div class="v"><span id="pv1">24</span><small>件</small></div><div class="d"><span id="pl1">今月</span> ／ 部内 1位</div><div class="tr up">▲ 前期比 +3件</div></div>
+        <div class="card kpi"><div class="kicker">AD獲得（自分）</div><div class="v"><span id="pv2">2</span><small>件</small></div><div class="d"><span id="pl2">今月</span> ／ 部内 1位タイ</div><div class="tr up">▲ 目標達成</div></div>
+        <div class="card kpi"><div class="kicker">成約（自分）</div><div class="v"><span id="pv3">1</span><small>件</small></div><div class="d"><span id="pl3">今月</span> ／ 全社 2位</div><div class="tr up">▲ CV率 75%</div></div>
+      </div>
+      <div class="card mb">
+        <div class="kicker">部内横比較</div><h3>M&A第1部｜メンバー別 活動KPI（<span id="pl4">今月</span>）</h3>
+        <table class="ls" style="margin-top:5px;">
+          <thead><tr><th>メンバー</th><th>架電</th><th>商談</th><th>NDA</th><th>IM提案</th><th>AD獲得</th><th>見込み売上</th><th>基本合意→成約 CV率</th><th>部内順位</th></tr></thead>
+          <tbody>
+            <tr style="background:#E5EAFB;"><td><b>佐藤（自分）</b></td><td>412</td><td>24</td><td>6</td><td>4</td><td>2</td><td>0.9億円</td><td>75%</td><td><b>1位</b></td></tr>
+            <tr><td>鈴木</td><td>386</td><td>21</td><td>5</td><td>3</td><td>2</td><td>0.8億円</td><td>67%</td><td>2位</td></tr>
+            <tr><td>高橋</td><td>355</td><td>18</td><td>4</td><td>3</td><td>1</td><td>0.6億円</td><td>60%</td><td>3位</td></tr>
+            <tr><td>中村</td><td>301</td><td>15</td><td>3</td><td>2</td><td>1</td><td>0.5億円</td><td>71%</td><td>4位</td></tr>
+            <tr><td>小林</td><td>288</td><td>14</td><td>3</td><td>2</td><td>0</td><td>0.4億円</td><td>50%</td><td>5位</td></tr>
+            <tr><td>渡辺</td><td>240</td><td>11</td><td>2</td><td>1</td><td>0</td><td>0.3億円</td><td>—</td><td>6位</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="kicker">全社ランキング</div><h3>成約数（年度累計）</h3>
+          <div style="font-size:12px; line-height:2.0; color:#333; margin-top:4px;">
+            <div>🥇 1位　伊藤（M&A第2部）　<b>7件</b></div><div>🥈 2位　佐藤（M&A第1部）　<b>6件</b></div><div>🥉 3位　森本（西日本営業部）　<b>5件</b></div>
+          </div></div>
+        <div class="card"><div class="kicker">全社ランキング</div><h3>売上（年度累計）</h3>
+          <div style="font-size:12px; line-height:2.0; color:#333; margin-top:4px;">
+            <div>🥇 1位　佐藤（M&A第1部）　<b>2.4億円</b></div><div>🥈 2位　伊藤（M&A第2部）　<b>2.2億円</b></div><div>🥉 3位　岡田（M&A第1部）　<b>1.8億円</b></div>
+          </div></div>
+        <div class="card"><div class="kicker">全社ランキング</div><h3>AD獲得数（年度累計）</h3>
+          <div style="font-size:12px; line-height:2.0; color:#333; margin-top:4px;">
+            <div>🥇 1位　森本（西日本営業部）　<b>14件</b></div><div>🥈 2位　佐藤（M&A第1部）　<b>12件</b></div><div>🥉 3位　鈴木（M&A第1部）　<b>11件</b></div>
+          </div></div>
+      </div>
+      <div class="note" style="margin-top:13px;">KPIは商談日報・契約ステータスの操作記録から自動集計（KPIのための入力ゼロ）。週次・月次・年度で表示を切り替えられ、メンバー権限では自部署の横比較と全社ランキングまで閲覧できます。</div>
+    </div>
+
+    <div id="kpane1" style="display:none;">
+      <div class="grid mb">
+        <div class="card kpi"><div class="kicker">全社売上進捗</div><div class="v">68<small>%</small></div><div class="d">年度目標 12億円に対する進捗</div><div class="tr up">▲ 計画比 +3pt</div></div>
+        <div class="card kpi"><div class="kicker">全社成約数</div><div class="v">24<small>件</small></div><div class="d">年度累計（目標 36件）</div><div class="tr up">▲ 進捗率 67%</div></div>
+        <div class="card kpi"><div class="kicker">全社AD獲得</div><div class="v">52<small>件</small></div><div class="d">年度累計（目標 70件）</div><div class="tr up">▲ 進捗率 74%</div></div>
+        <div class="card kpi"><div class="kicker">平均単価</div><div class="v">32.5<small>百万円</small></div><div class="d">成約1件あたり手数料</div><div class="tr up">▲ 前年 +2.1百万円</div></div>
+      </div>
+      <div class="card mb">
+        <div class="kicker">部署別</div><h3>部署別 売上進捗率（年度目標比）</h3>
+        <div class="funnel" style="margin-top:9px;">
+          <div class="frow"><div class="flabel">西日本営業部</div><div class="fbarwrap"><div class="fbar" style="width:91%;">91%（3.6/4.0億円）</div></div></div>
+          <div class="frow"><div class="flabel">M&A第1部</div><div class="fbarwrap"><div class="fbar" style="width:82%;">82%（3.3/4.0億円）</div></div></div>
+          <div class="frow"><div class="flabel">M&A第2部</div><div class="fbarwrap"><div class="fbar" style="width:74%;">74%（3.0/4.0億円）</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker">部署別</div><h3>部署別 主要KPI（今月）</h3>
+        <table class="ls" style="margin-top:5px;">
+          <thead><tr><th>部署</th><th>架電</th><th>商談</th><th>NDA</th><th>AD獲得</th><th>成約</th><th>売上（累計）</th><th>進捗率</th><th>滞留30日超</th></tr></thead>
+          <tbody>
+            <tr><td><b>M&A第1部</b></td><td>1,982</td><td>103</td><td>23</td><td>6</td><td>9</td><td>3.3億円</td><td>82%</td><td>2件</td></tr>
+            <tr><td><b>M&A第2部</b></td><td>1,742</td><td>96</td><td>21</td><td>6</td><td>8</td><td>3.0億円</td><td>74%</td><td><span style="color:#AC3E00; font-weight:700;">3件 ⚠</span></td></tr>
+            <tr><td><b>西日本営業部</b></td><td>2,214</td><td>118</td><td>26</td><td>8</td><td>7</td><td>3.6億円</td><td>91%</td><td>0件</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:10px;">🔒 管理者権限でのみ閲覧可能。経営数値（部署別進捗率・滞留・パイプライン総額）まで見える化し、権限はメンバー／部署管理者／経営で分離できます。</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /content -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+/* ===== メニュー ===== */
+const NAV = [
+  { id:'home', label:'ホーム', screen:'home' },
+  { id:'compg', label:'企業情報', screen:'comp', hidden:['compdetail'] },
+  { id:'sales', label:'商談管理', screen:'pipe', hidden:['dealdetail'] },
+  { id:'sourcing', label:'ソーシング', screen:'sourcing' },
+  { id:'anken', label:'案件化', subs:[['prep','インタビュー準備'],['minutes','AI議事録'],['intake','案件概要整理'],['sanki','三期比較作成'],['val','バリュエーション'],['im','ノンネーム・概要書']] },
+  { id:'matchg', label:'マッチング', subs:[['list','ロングリスト作成'],['match','一括提案'],['result','提案結果管理']] },
+  { id:'exec', label:'エグゼキューション', subs:[['loi','LOI・MOU作成'],['spa','SPA作成'],['close','クロージング書類']] },
+  { id:'soudan', label:'専門相談', subs:[['chat','AIチャット'],['scheme','AI壁打ち・士業連携'],['ccheck','契約書・書類チェック']] },
+  { id:'dash', label:'ダッシュボード', screen:'kpidash' },
+];
+const titles = { home:"ホーム",
+  comp:"企業情報", compdetail:"企業情報｜個別企業ページ",
+  pipe:"商談管理", dealdetail:"商談管理｜個別商談ページ",
+  sourcing:"ソーシング｜リスト作成（TSR / TDB 連携）",
+  prep:"案件化｜インタビュー準備", minutes:"案件化｜AI議事録", intake:"案件化｜案件概要整理", sanki:"案件化｜三期比較作成", val:"案件化｜バリュエーション", im:"案件化｜ノンネーム・企業概要書（IM）",
+  list:"マッチング｜ロングリスト作成", match:"マッチング｜一括提案（ノンネーム打診）", result:"マッチング｜提案結果管理",
+  loi:"エグゼキューション｜LOI・MOU作成", spa:"エグゼキューション｜SPA作成", close:"エグゼキューション｜クロージング書類",
+  chat:"専門相談｜AIチャット（専用環境）", scheme:"専門相談｜AI壁打ち・士業エスカレーション", ccheck:"専門相談｜契約書・書類チェック",
+  kpidash:"ダッシュボード" };
+const DEAL='商談：PJ Orion（譲渡側） <span class="badge deal">候補選定フェーズ</span>';
+const KAN='商談：PJ Orion（譲渡側） <span class="badge deal">案件化フェーズ</span>';
+const ctxs = {
+  home:'担当：佐藤 ／ 進行中商談 <b style="color:#0017C1">&nbsp;12件</b>',
+  comp:'登録企業 4,218社', compdetail:'TSR連携：<b style="color:#0017C1">&nbsp;有効</b>',
+  pipe:'ビュー：全社', dealdetail:DEAL,
+  sourcing:'連携：TSR / TDB API',
+  prep:KAN, minutes:KAN, intake:KAN, sanki:KAN, val:KAN, im:DEAL,
+  list:DEAL, match:DEAL, result:DEAL,
+  loi:'商談：PJ Camellia（譲渡側） <span class="badge deal">LOI／MOUフェーズ</span>',
+  spa:'商談：PJ Amber（譲渡側） <span class="badge deal">最終契約フェーズ</span>',
+  close:'商談：PJ Amber（譲渡側） <span class="badge deal">最終契約フェーズ</span>',
+  chat:DEAL, scheme:DEAL, ccheck:'商談：PJ Amber（譲渡側） <span class="badge deal">最終契約フェーズ</span>',
+  kpidash:'ログイン：佐藤（M&A第1部）'
+};
+const screen2group = {};
+NAV.forEach(g=>{
+  if(g.screen) screen2group[g.screen]=g.id;
+  (g.hidden||[]).forEach(h=>screen2group[h]=g.id);
+  (g.subs||[]).forEach(s=>screen2group[s[0]]=g.id);
+});
+const pnav=document.getElementById('pnav'), snav=document.getElementById('snav');
+NAV.forEach(g=>{
+  const a=document.createElement('a'); a.dataset.g=g.id;
+  a.innerHTML=g.label+(g.subs?' <small>▾</small>':'');
+  a.addEventListener('click', ()=>{ go(g.screen || g.subs[0][0]); });
+  pnav.appendChild(a);
+});
+function go(key){
+  const gid=screen2group[key];
+  const grp=NAV.find(g=>g.id===gid);
+  document.querySelectorAll('.pnav a').forEach(a=>a.classList.toggle('on', a.dataset.g===gid));
+  if(grp.subs){
+    snav.innerHTML='';
+    grp.subs.forEach(s=>{
+      const a=document.createElement('a'); a.textContent=s[1];
+      a.classList.toggle('on', s[0]===key);
+      a.addEventListener('click', ()=>go(s[0]));
+      snav.appendChild(a);
+    });
+    snav.classList.add('show');
+  } else { snav.classList.remove('show'); }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+key).classList.add('on');
+  document.getElementById('ttl').textContent = titles[key];
+  document.getElementById('ctx').innerHTML = ctxs[key];
+  document.querySelector('.content').scrollTop = 0;
+}
+go('home');
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3400);
+}
+function typeInto(el, text, speed, done){
+  el.classList.add('caret'); let i=0;
+  const tm=setInterval(()=>{
+    i+=2; el.textContent = text.slice(0,i);
+    if(i>=text.length){ clearInterval(tm); el.classList.remove('caret'); done&&done(); }
+  }, speed||14);
+}
+
+/* ===== 企業情報タブ ===== */
+function compTab(i){
+  [0,1,2].forEach(j=>{
+    document.getElementById('ct'+j).classList.toggle('on', j===i);
+    document.getElementById('cpane'+j).style.display = j===i?'':'none';
+  });
+}
+
+/* ===== マイルストーン（個別商談） ===== */
+const PHASES=["AD受託","案件化","候補選定","TOP面談","LOI/MOU","DD","最終契約","クロージング"];
+let curPhase=2;
+const phaseTodos={
+  2:[["ロングリストの作成（42社）",true],["ネームクリア同意の取得（5社）",true],["ノンネームシートの作成・書きすぎチェック",true],["社内専門家会議コメントへの対応",false]],
+  3:[["TOP面談の日程調整・論点整理メモ",false],["面談議事録の作成・承認",false],["買い手の関心事項の論点登録",false]]
+};
+function renderSteps(){
+  const w=document.getElementById('ms-steps'); w.innerHTML='';
+  PHASES.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='step'+(i<curPhase?' done':i===curPhase?' now':'');
+    d.innerHTML='<div class="dot">'+(i<curPhase?'✓':(i+1))+'</div>'+p;
+    w.appendChild(d);
+  });
+  document.getElementById('ms-phase').textContent='現在：'+PHASES[curPhase];
+  document.getElementById('ms-title').textContent=PHASES[curPhase]+'フェーズ｜完了条件';
+}
+function renderTodos(){
+  const w=document.getElementById('ms-todos'); w.innerHTML='';
+  (phaseTodos[curPhase]||[]).forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='todo-item'+(t[1]?' ok':'');
+    d.innerHTML='<input type="checkbox" '+(t[1]?'checked':'')+'><span>'+t[0]+'</span>'+(t[1]?'<span class="badge ok" style="margin-left:auto;">完了</span>':'<span class="badge gray" style="margin-left:auto;">未了</span>');
+    d.querySelector('input').addEventListener('change', e=>{
+      phaseTodos[curPhase][i][1]=e.target.checked; renderTodos();
+    });
+    w.appendChild(d);
+  });
+  const allDone=(phaseTodos[curPhase]||[]).every(t=>t[1]);
+  document.getElementById('ms-apprbtn').disabled=!allDone;
+  document.getElementById('ms-hint').textContent = allDone ? '全ToDo完了。士業専門家の承認を記録すると次のフェーズへ進めます。' : 'すべてのToDoを完了し、専門家コメントに対応すると承認を依頼できます。';
+}
+function approvePhase(){
+  document.getElementById('ms-appr-badge').outerHTML='<span class="badge ok" id="ms-appr-badge">承認済（士業・8/15）</span>';
+  toast(PHASES[curPhase]+'フェーズ完了。'+PHASES[curPhase+1]+'フェーズへ進みました（承認者・日時を監査記録に保存）。');
+  curPhase++;
+  renderSteps(); renderTodos();
+  setTimeout(()=>{ document.getElementById('ms-appr-badge').outerHTML='<span class="badge warn" id="ms-appr-badge">承認待ち</span>'; },600);
+}
+renderSteps(); renderTodos();
+
+/* ===== ソーシング：リスト作成→CSV ===== */
+const compRows=[
+ ["近畿食品ホールディングス","食料・飲料卸売業","18,200","大阪府大阪市","61","58","打診中"],
+ ["阪和フードサービス","食料・飲料卸売業","4,120","大阪府堺市","67","52","未接触"],
+ ["京栄フーズ","食料・飲料卸売業","2,860","京都府京都市","64","49","未接触"],
+ ["六甲屋商店","食料・飲料卸売業","1,540","兵庫県神戸市","72","46","未接触"],
+ ["泉州食販","食料・飲料卸売業","3,380","大阪府岸和田市","66","51","架電済（8/2）"],
+ ["丹波食品流通","食料・飲料卸売業","1,120","兵庫県丹波市","69","44","未接触"],
+ ["淀川フードサプライ","食料・飲料卸売業","2,240","大阪府高槻市","63","50","未接触"],
+ ["西京商事","食料・飲料卸売業","4,760","京都府向日市","61","53","DM送付済"],
+];
+let compDone=false;
+function runCompList(){
+  if(compDone) return;
+  const btn=document.getElementById('complistbtn'); btn.disabled=true; btn.textContent='抽出中…';
+  const tbl=document.getElementById('comptbl'); const stat=document.getElementById('compstat');
+  stat.textContent='抽出中…';
+  tbl.innerHTML='<tr><td colspan="7" style="padding:16px 8px;"><span class="typing"><i></i><i></i><i></i> TSR/TDB連携データと自社台帳を照合し、条件に合う企業を抽出しています…</span></td></tr>';
+  setTimeout(()=>{
+    tbl.innerHTML='';
+    let i=0;
+    const tm=setInterval(()=>{
+      const r=compRows[i];
+      const tr=document.createElement('tr'); tr.className='fadein';
+      tr.innerHTML='<td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td class="mono">'+Number(r[2].replace(',','')).toLocaleString()+'百万円</td><td>'+r[3]+'</td><td class="mono">'+r[4]+'歳</td><td class="mono">'+r[5]+'</td><td><span class="badge '+(r[6]==='未接触'?'gray':'deal')+'">'+r[6]+'</span></td>';
+      tbl.appendChild(tr);
+      i++;
+      if(i>=compRows.length){
+        clearInterval(tm);
+        tbl.insertAdjacentHTML('beforeend','<tr style="opacity:.6;"><td colspan="7">…ほか 120社（評点順）</td></tr>');
+        stat.textContent='該当 128社';
+        btn.textContent='✓ 作成完了';
+        document.getElementById('compfoot').style.display='block';
+        compDone=true;
+        toast('ターゲットリスト128社を作成しました。NG設定・打診履歴を自動で突合済みです。');
+      }
+    }, 320);
+  }, 1400);
+}
+function dlCSV(){
+  const head=["企業名","TSR業種","売上高(百万円)","所在地","代表者年齢","評点","自社ステータス"];
+  const csv=[head].concat(compRows.map(r=>[r[0],r[1],r[2].replace(',',''),r[3],r[4],r[5],r[6]])).map(r=>r.join(',')).join('\n');
+  const blob=new Blob(["\uFEFF"+csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ターゲットリスト_食品卸_128社.csv'; a.click();
+  toast('CSVを出力しました（128社・打診履歴／NG設定付き）。');
+}
+
+/* ===== AIチャット ===== */
+const chatAnswers = [
+  {a:"想定スキームの主な論点は3点です。(1) 会長個人名義の倉庫：株式譲渡でも権利関係の整理（会社買取り／賃貸借契約の締結／買い手の直接取得）が前提条件になる見込み。(2) 役員退職慰労金：譲渡対価との配分次第で手取りが変わるため、税理士を交えた設計が必要。(3) 許認可（食品営業許可）：株式譲渡なら原則承継されますが、事業譲渡に切り替える場合は再取得が必要です。",
+   s:"参照：案件概要／議事録8/12 ─ 出力は下書きです。士業確認前に外部提示しないでください。"},
+  {a:"候補リスト上位3社の比較ポイントを整理します。近畿食品HD（優先度92）は配送網の補完効果が最も大きく、雇用維持の実績もあります。カネマツ商事（88）は販路の重複が小さく、大口販売先依存の実質的な緩和が見込めます。旭キャピタル（84）は価格面で競り上げが期待できる一方、オーナーの「事業会社への譲渡」志向との整合を確認すべきです。トップ面談の順序は、条件比較の観点から近畿食品→カネマツ商事を先行させる案を推奨します。",
+   s:"参照：候補リスト／初回面談議事録 ─ 出力は下書きです。方針の確定は担当者が行ってください。"},
+  {a:"買い手向け説明資料の構成案です。1) 事業概要と商流（自社便による多頻度小口配送の強み）、2) 財務ハイライト（修正EBITDA 162百万円・無借金経営）、3) 成長仮説（新規口座開拓の実績と余地）、4) リスクと対応（大口依存の低下傾向・キーマンの処遇方針）。各ページの根拠は商談資料に紐づけて出力できます。",
+   s:"参照：三期比較／企業概要書ドラフト ─ 出力は下書きです。開示前に必ず確認してください。"},
+];
+let chatIdx=0;
+function sendChat(){
+  const inp=document.getElementById('chatin'); const q=inp.value.trim();
+  if(!q) return; inp.value='';
+  const log=document.getElementById('chatlog');
+  const u=document.createElement('div'); u.className='msg user fadein'; u.textContent=q; log.appendChild(u);
+  const t=document.createElement('div'); t.className='msg ai fadein';
+  t.innerHTML='<div class="who">AI ─ 専用環境</div><span class="typing"><i></i><i></i><i></i> 商談資料を参照して回答を作成しています…</span>';
+  log.appendChild(t);
+  const ans=chatAnswers[chatIdx++ % chatAnswers.length];
+  setTimeout(()=>{
+    t.innerHTML='<div class="who">AI ─ 専用環境</div><span class="body"></span>';
+    typeInto(t.querySelector('.body'), ans.a, 12, ()=>{
+      const s=document.createElement('span'); s.className='src'; s.textContent=ans.s; t.appendChild(s);
+    });
+  }, 1100);
+}
+document.getElementById('chatin').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+
+/* ===== AI壁打ち（スキーム相談） ===== */
+const schemeAnswers = [
+  {a:"役員退職慰労金を活用する場合の一般的な整理です。譲渡対価の一部を退職慰労金として支給すると、退職所得控除と1/2課税により手取りが増える可能性があります。一方で、(1) 功績倍率法など税務上合理的な算定根拠、(2) 株式価値からの減額調整（買い手との合意）、(3) 支給決議の手続、の3点が必要です。本件は勤続年数が長く適用余地がありますが、金額設計は必ず税理士に確認してください。",
+   s:"この回答は下書きです。税理士・弁護士の確認前に外部提示しないでください。"},
+  {a:"株式譲渡と事業譲渡の比較です。株式譲渡：手続が簡便で許認可・契約関係が原則承継、譲渡所得は分離課税20.315%。事業譲渡：対象資産・負債を選別でき簿外債務を遮断しやすい一方、許認可の再取得・取引先との契約巻き直し・消費税負担が発生。本件は食品営業許可と約180社の販売先契約があるため、承継の連続性を重視するなら株式譲渡が基本線です。",
+   s:"この回答は下書きです。税理士・弁護士の確認前に外部提示しないでください。"},
+];
+let schemeIdx=0;
+function sendScheme(){
+  const inp=document.getElementById('schemein'); const q=inp.value.trim();
+  if(!q) return; inp.value='';
+  const log=document.getElementById('schemelog');
+  const u=document.createElement('div'); u.className='msg user fadein'; u.textContent=q; log.appendChild(u);
+  const t=document.createElement('div'); t.className='msg ai fadein';
+  t.innerHTML='<div class="who">AI ─ スキーム相談</div><span class="typing"><i></i><i></i><i></i> 商談の株主構成・資産構成を参照しています…</span>';
+  log.appendChild(t);
+  const ans=schemeAnswers[schemeIdx++ % schemeAnswers.length];
+  setTimeout(()=>{
+    t.innerHTML='<div class="who">AI ─ スキーム相談</div><span class="body"></span>';
+    typeInto(t.querySelector('.body'), ans.a, 12, ()=>{
+      const s=document.createElement('span'); s.className='src'; s.textContent=ans.s; t.appendChild(s);
+    });
+  }, 1100);
+}
+document.getElementById('schemein').addEventListener('keydown', e=>{ if(e.key==='Enter') sendScheme(); });
+function escalate(){
+  const b=document.getElementById('escbtn');
+  b.textContent='✓ エスカレーション済（税務・回答待ち）'; b.disabled=true;
+  toast('社内士業（税務）にエスカレーションしました。相談履歴・商談情報・論点整理が共有され、回答は商談ページの時系列に記録されます。');
+}
+
+/* ===== 案件概要整理 ===== */
+const intakeRows = [
+  ["会社概要","食品卸売業（関西圏）。年商18.6億円・従業員46名・創業1978年"],
+  ["事業内容・商流","外食・小売向け卸。仕入12社（上位3社54%）→ 自社便配送 → 販売先約180社"],
+  ["譲渡理由","代表68歳・後継者不在。健康面の不安から2〜3年内の譲渡を希望"],
+  ["希望条件","従業員の雇用維持を最優先。価格は純資産＋数年分の利益の目線"],
+  ["不足資料","保険証券・解約返戻金一覧／大口販売先との基本契約書／リベート契約書"],
+  ["初期リスク","大口販売先依存（28%）／センター長のキーマン依存／会長個人名義倉庫の利用"],
+];
+let intakeDone=false;
+function runIntake(){
+  if(intakeDone) return;
+  const btn=document.getElementById('intakebtn'); btn.disabled=true; btn.textContent='資料を読み取り中…';
+  const tbl=document.getElementById('intaketbl'); const stat=document.getElementById('intakestat');
+  stat.textContent='生成中…';
+  tbl.innerHTML='<tr><td colspan="2" style="padding:16px 8px;"><span class="typing"><i></i><i></i><i></i> 面談メモ・決算書・会社HPを読み取り、案件概要を整理しています…</span></td></tr>';
+  setTimeout(()=>{
+    tbl.innerHTML='';
+    let i=0;
+    const tm=setInterval(()=>{
+      const r=intakeRows[i];
+      const tr=document.createElement('tr'); tr.className='fadein';
+      tr.innerHTML='<td style="width:110px;"><b>'+r[0]+'</b></td><td>'+r[1]+'</td>';
+      tbl.appendChild(tr);
+      i++;
+      if(i>=intakeRows.length){
+        clearInterval(tm);
+        stat.textContent='生成完了 42秒';
+        btn.textContent='✓ 生成完了（編集して確定できます）';
+        intakeDone=true;
+        toast('案件概要を整理しました。不足資料3件を資料依頼リストの候補に追加しています。');
+      }
+    }, 480);
+  }, 1400);
+}
+
+/* ===== AI議事録 ===== */
+const scenes = [
+ { t:"初回訪問（譲渡オーナー）",
+   lines:["1. 譲渡検討の背景","・代表（68歳）。後継者不在。健康面の不安から2〜3年内の譲渡を希望。","2. 事業概要・強み","・関西圏の外食・小売向け食品卸。自社便による多頻度小口配送が強み。","3. 希望条件","・従業員の雇用維持を最優先。希望価格は「純資産＋数年分の利益」の目線。","4. 懸念事項","・大口販売先1社への依存（売上の28%）。保険積立金の扱いは要確認。"],
+   c:["時価修正候補：保険積立金 → バリュエーション","不足資料：保険証券・解約返戻金一覧 → 資料依頼","希望条件（雇用維持・価格目線）→ 商談メモ"] },
+ { t:"案件化インタビュー",
+   lines:["1. 商流・仕入体制","・主要仕入先12社。上位3社で仕入の54%。リベート契約あり（書面要確認）。","2. 組織・キーマン","・配送センター長（勤続22年）が実質の運営キーマン。処遇継続が論点。","3. 財務ヒアリング","・役員保険 年払9百万円。会長個人名義の倉庫を会社が使用（賃料なし）。"],
+   c:["個人名義資産（倉庫）→ DD・契約条項の候補","リベート契約書 → 資料依頼","キーマン依存 → 概要書記載・持続年数の検討材料"] },
+ { t:"トップ面談",
+   lines:["1. 買い手側の関心事項","・配送網の統合可能性、センター長の継続意向、大口販売先の契約継続性。","2. 譲渡側の質問","・統合後の屋号・雇用条件・役員の引継期間。","3. 双方の温度感","・前向き。次回、工場・センター見学を設定。条件協議は意向表明で。"],
+   c:["買い手関心事項 → 論点リストへ登録候補","見学日程 → タスク登録"] },
+ { t:"DD（デューデリジェンス）",
+   lines:["1. 財務DD指摘事項","・棚卸資産の滞留在庫 8百万円の評価減余地。退職給付引当の計上不足。","2. 労務DD指摘事項","・配送ドライバーの残業代計算方法に確認事項。","3. 価格・条件への影響","・指摘事項は価格調整または契約書の表明保証・特別補償での手当てを検討。"],
+   c:["評価減・引当不足 → バリュエーション再計算","残業代論点 → 表明保証条項の候補","追加資料依頼リスト → 作成済（12件）"] },
+ { t:"通常商談",
+   lines:["1. 進捗確認","・秘密保持契約 締結済2社のうち1社から概要書の開示依頼。もう1社は社内稟議中。","2. 次の対応","・概要書開示（開示範囲の確認）／稟議中の1社へ追加資料（業界動向）を提供。"],
+   c:["概要書開示 → 開示管理へ記録","追加資料タスク → 担当者へ割当"] },
+ { t:"社内会議",
+   lines:["1. 商談レビュー","・PJ Aurora：秘密保持契約後14日間停滞。追客方針を決定（担当＋上長同行）。","2. 人員配分","・DDフェーズ2商談に評価担当を追加配置。","3. コンプライアンス確認","・全商談のネームクリア同意記録・重要事項説明の実施状況を確認。"],
+   c:["追客方針 → 商談タスクへ","同意記録の確認 → 商談ページで証跡化"] }
+];
+let curScene=0;
+function selScene(i){
+  curScene=i;
+  document.querySelectorAll('#s-minutes .scene').forEach((s,idx)=>s.classList.toggle('on', idx===i));
+  document.getElementById('mn-title').textContent='議事録の下書き｜'+scenes[i].t;
+  document.getElementById('mn-body').innerHTML='<span style="color:#949494;">「▶ 議事録を作成（AI）」を押すと、この場面の構成で議事録が生成されます。</span>';
+  document.getElementById('mn-links').innerHTML='';
+  document.getElementById('mnstat').textContent='生成前';
+  const b=document.getElementById('mnbtn'); b.disabled=false; b.textContent='▶ 議事録を作成（AI）';
+}
+document.querySelectorAll('#s-minutes .scene').forEach(s=>s.addEventListener('click', ()=>selScene(+s.dataset.sc)));
+function runMinutes(){
+  const sc=scenes[curScene];
+  const body=document.getElementById('mn-body'); const stat=document.getElementById('mnstat');
+  const btn=document.getElementById('mnbtn'); btn.disabled=true; btn.textContent='生成中…';
+  stat.textContent='音声を解析中…';
+  body.innerHTML='<span class="typing"><i></i><i></i><i></i> 音声を文字起こしし、場面「'+sc.t+'」の構成で議事録を作成しています…</span>';
+  document.getElementById('mn-links').innerHTML='';
+  setTimeout(()=>{
+    body.innerHTML=''; stat.textContent='生成中…';
+    let i=0;
+    const tm=setInterval(()=>{
+      const line=sc.lines[i];
+      const d=document.createElement('div'); d.className='fadein';
+      if(!line.startsWith('・')) d.innerHTML='<b>'+line+'</b>'; else d.textContent=line;
+      body.appendChild(d);
+      i++;
+      if(i>=sc.lines.length){
+        clearInterval(tm);
+        stat.textContent='生成完了 1分24秒';
+        btn.textContent='✓ 生成完了';
+        document.getElementById('mn-links').innerHTML=
+          '<div class="kicker" style="margin-bottom:5px;">抽出論点 → 後工程への連携候補（担当者が選択して登録）</div>'+
+          sc.c.map(x=>'<span class="chip fadein">'+x+'</span>').join('');
+        toast('議事録を生成しました。抽出論点 '+sc.c.length+'件を連携候補として提示しています。');
+      }
+    }, 420);
+  }, 1500);
+}
+selScene(0);
+
+/* ===== 三期比較作成 ===== */
+const sankiRows = [
+  '<tr class="fadein"><th class="l" style="text-align:left;">単位：百万円</th><th>2024/3期</th><th>2025/3期</th><th>2026/3期</th><th>読み取り</th></tr>',
+  '<tr class="fadein"><td class="l">売上高</td><td>1,742</td><td>1,801</td><td>1,858</td><td><span class="badge ok">高</span></td></tr>',
+  '<tr class="fadein"><td class="l">売上総利益</td><td>348</td><td>362</td><td>377</td><td><span class="badge ok">高</span></td></tr>',
+  '<tr class="fadein"><td class="l">販売費及び一般管理費</td><td>252</td><td>258</td><td>265</td><td><span class="badge ok">高</span></td></tr>',
+  '<tr class="fadein"><td class="l">営業利益</td><td>96</td><td>104</td><td>112</td><td><span class="badge ok">高</span></td></tr>',
+  '<tr class="fadein sub"><td class="l">減価償却費</td><td>28</td><td>27</td><td>26</td><td><span class="badge ok">高</span></td></tr>',
+  '<tr class="fadein hl"><td class="l">雑収入（要確認：補助金含む）</td><td>3</td><td>15</td><td>2</td><td><span class="badge warn">要確認</span></td></tr>',
+  '<tr class="fadein tot"><td class="l">EBITDA（調整前）</td><td>124</td><td>131</td><td>138</td><td></td></tr>',
+];
+let sankiDone=false;
+function runSanki(){
+  if(sankiDone) return;
+  const btn=document.getElementById('sankibtn'); btn.disabled=true; btn.textContent='決算書を読み取り中…';
+  const tbl=document.getElementById('sankitbl'); const stat=document.getElementById('sankistat');
+  stat.textContent='読み取り中…';
+  tbl.innerHTML='<tr><td style="border:none; padding:16px 8px; text-align:left;"><span class="typing"><i></i><i></i><i></i> 決算書3期分を読み取り、科目を対応付けて三期比較を作成しています…</span></td></tr>';
+  setTimeout(()=>{
+    tbl.innerHTML=''; stat.textContent='生成中…';
+    let i=0;
+    const tm=setInterval(()=>{
+      tbl.insertAdjacentHTML('beforeend', sankiRows[i]);
+      i++;
+      if(i>=sankiRows.length){
+        clearInterval(tm);
+        stat.textContent='生成完了 1分08秒';
+        btn.textContent='✓ 生成完了';
+        document.getElementById('sankinote').style.display='block';
+        sankiDone=true;
+        toast('三期比較を作成しました。要確認科目1件（雑収入）に確認フラグを立てています。');
+      }
+    }, 380);
+  }, 1600);
+}
+
+/* ===== ロングリスト作成 ===== */
+const listRows = [
+  ['近畿食品ホールディングス','同業（卸）','関西圏の配送網補完・仕入統合による原価率改善','92'],
+  ['西日本流通グループ','同業（卸）','首都圏シェア拡大・物流拠点の相互活用','90'],
+  ['カネマツ商事','隣接（外食向け）','外食チェーン向け販路への商材相互販売','88'],
+  ['旭キャピタルパートナーズ','投資会社','業界再編の中核構想・追加買収の受け皿','84'],
+  ['摂津物産','異業種（物流）','川上進出による荷主獲得','79'],
+  ['タカラ食品工業','同業（メーカー）','直販チャネル獲得','76'],
+];
+let listDone=false;
+function runList(){
+  if(listDone) return;
+  const btn=document.getElementById('listbtn'); btn.disabled=true; btn.textContent='候補を抽出中…';
+  const tbl=document.getElementById('listtbl'); const stat=document.getElementById('liststat');
+  stat.textContent='生成中…';
+  tbl.innerHTML='<tr><td colspan="4" style="padding:16px 8px;"><span class="typing"><i></i><i></i><i></i> 企業情報と商談データを照合し、買収の狙い・優先度を付けて候補を抽出しています…</span></td></tr>';
+  setTimeout(()=>{
+    tbl.innerHTML='';
+    let i=0;
+    const tm=setInterval(()=>{
+      const r=listRows[i];
+      const tr=document.createElement('tr'); tr.className='fadein';
+      tr.innerHTML='<td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="mono">'+r[3]+'</td>';
+      tbl.appendChild(tr);
+      i++;
+      if(i>=listRows.length){
+        clearInterval(tm);
+        tbl.insertAdjacentHTML('beforeend','<tr style="opacity:.6;"><td colspan="4">…ほか 36社（優先度順）</td></tr>');
+        stat.textContent='生成完了 38秒';
+        btn.textContent='✓ 生成完了';
+        document.getElementById('listfoot').style.display='block';
+        listDone=true;
+        toast('ロングリスト42社を作成しました。NG・既打診・利益相反 7社を自動除外しています。');
+      }
+    }, 400);
+  }, 1500);
+}
+
+/* ===== 一括提案（打診） ===== */
+function updatePickCount(){
+  const n = document.querySelectorAll('#lltable .pick:checked').length;
+  document.getElementById('pickcnt').textContent = n;
+  document.getElementById('sendbtn').disabled = (n===0);
+}
+document.querySelectorAll('#lltable .pick').forEach(c=>c.addEventListener('change', updatePickCount));
+function sendNN(){
+  const rows = [...document.querySelectorAll('#lltable tbody tr')].filter(r=>{
+    const c = r.querySelector('.pick'); return c && c.checked;
+  });
+  if(rows.length===0) return;
+  const btn = document.getElementById('sendbtn');
+  btn.disabled = true; btn.textContent = '宛先別の打診文とノンネームシートを生成しています…';
+  setTimeout(()=>{
+    btn.textContent = '送信中…';
+    setTimeout(()=>{
+      rows.forEach(r=>{
+        r.classList.add('sent');
+        const c = r.querySelector('.pick'); c.checked=false; c.disabled=true; c.style.visibility='hidden';
+        r.querySelector('.st').innerHTML = '<span class="badge deal">打診済 ・ 本日</span>';
+      });
+      btn.textContent = '✓ 送信完了（履歴・監査記録に保存）';
+      toast('3社にノンネーム打診を送信しました。開封・返信は提案結果管理へ自動反映されます。');
+      updatePickCount(); btn.disabled = true;
+    }, 800);
+  }, 1200);
+}
+
+/* ===== 契約書チェック ===== */
+const ccItems = [
+  ['ng','前版から変更（不利）','第8条（表明保証）：残業代関連の表明範囲が「知る限り」に緩和 → 基本合意時の合意水準より買い手不利益の転嫁。差し戻し推奨。'],
+  ['warn','欠落条項','リース契約（車両22台）のCOC承諾取得が前提条件に未記載。DDレポート指摘#7と不整合。'],
+  ['warn','前版から変更（要確認）','第12条（補償）：補償上限が譲渡価格の20%→30%に変更。相場レンジ内だが、特別補償の対象と重複あり。'],
+  ['ok','整合確認済','価格調整条項（ネットデット調整）：バリュエーション確定値・基本合意と整合。'],
+  ['ok','整合確認済','競業避止・キーマン条項：議事録の合意内容（センター長の処遇）と整合。'],
+];
+let ccDone=false;
+function runCheck(){
+  if(ccDone) return;
+  const btn=document.getElementById('ccheckbtn'); btn.disabled=true; btn.textContent='チェック中…';
+  const w=document.getElementById('cclist'); const stat=document.getElementById('ccstat');
+  stat.textContent='チェック中…';
+  w.innerHTML='<span class="typing"><i></i><i></i><i></i> 前版・基本合意・DDレポート・標準条項と突合しています…</span>';
+  setTimeout(()=>{
+    w.innerHTML='';
+    let i=0;
+    const tm=setInterval(()=>{
+      const it=ccItems[i];
+      const d=document.createElement('div'); d.className='fadein';
+      d.style.cssText='display:flex; gap:9px; align-items:flex-start; padding:9px 0; border-bottom:1px solid #F1F1F4; font-size:12px; color:#333; line-height:1.7;';
+      d.innerHTML='<span class="badge '+it[0]+'" style="flex-shrink:0;">'+it[1]+'</span><span>'+it[2]+'</span>';
+      w.appendChild(d);
+      i++;
+      if(i>=ccItems.length){
+        clearInterval(tm);
+        stat.textContent='指摘 3件（重要1）';
+        btn.textContent='✓ チェック完了';
+        document.getElementById('ccfoot').style.display='block';
+        ccDone=true;
+        toast('チェックが完了しました。重要指摘1件（表明保証の緩和）を検出しています。');
+      }
+    }, 420);
+  }, 1600);
+}
+
+/* ===== ダッシュボード：ビュー・期間切替 ===== */
+function kpiView(i){
+  document.getElementById('kv0').classList.toggle('on', i===0);
+  document.getElementById('kv1').classList.toggle('on', i===1);
+  document.getElementById('kpane0').style.display = i===0?'':'none';
+  document.getElementById('kpane1').style.display = i===1?'':'none';
+}
+const periods=[
+  {l:'今週', v:['98','6','1','0']},
+  {l:'今月', v:['412','24','2','1']},
+  {l:'年度累計', v:['3,214','186','12','6']},
+];
+function setPeriod(i){
+  [0,1,2].forEach(j=>document.getElementById('pd'+j).classList.toggle('on', j===i));
+  const p=periods[i];
+  [0,1,2,3].forEach(k=>{ document.getElementById('pv'+k).textContent=p.v[k]; document.getElementById('pl'+k).textContent=p.l; });
+  document.getElementById('pl4').textContent=p.l;
+}
+
+/* ===== バリュエーション：タブ・営業権切替 ===== */
+document.querySelectorAll('#s-val .tab').forEach(t=>t.addEventListener('click', ()=>{
+  document.querySelectorAll('#s-val .tab').forEach(x=>x.classList.toggle('on', x===t));
+  document.querySelectorAll('#s-val .methodpane').forEach((p,i)=>p.classList.toggle('on', i===+t.dataset.m));
+}));
+function selGW(i){
+  document.querySelectorAll('#s-val .subtab').forEach((s,idx)=>s.classList.toggle('on', idx===i));
+  document.querySelectorAll('#s-val .gwpane').forEach((p,idx)=>p.classList.toggle('on', idx===i));
+}
+updatePickCount();
+</script>
+</body>
+</html>
